@@ -1,0 +1,18 @@
+<Project>
+
+  <!-- Shared settings of every project under windows/. -->
+  <PropertyGroup>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <AnalysisMode>Recommended</AnalysisMode>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <Version>0.0.0</Version>
+    <!-- Build output stays out of the sources (the root .gitignore lists windows/**/bin and obj). -->
+  </PropertyGroup>
+
+</Project>

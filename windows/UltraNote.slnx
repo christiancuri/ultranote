@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/UltraNote.App/UltraNote.App.csproj" />
+    <Project Path="src/UltraNote.Agents/UltraNote.Agents.csproj" />
+    <Project Path="src/UltraNote.Bridge/UltraNote.Bridge.csproj" />
+    <Project Path="src/UltraNote.Core/UltraNote.Core.csproj" />
+    <Project Path="src/UltraNote.Desktop/UltraNote.Desktop.csproj" />
+    <Project Path="src/UltraNote.Updates/UltraNote.Updates.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/UltraNote.Agents.Tests/UltraNote.Agents.Tests.csproj" />
+    <Project Path="tests/UltraNote.Bridge.Tests/UltraNote.Bridge.Tests.csproj" />
+    <Project Path="tests/UltraNote.Core.Tests/UltraNote.Core.Tests.csproj" />
+    <Project Path="tests/UltraNote.Desktop.Tests/UltraNote.Desktop.Tests.csproj" />
+    <Project Path="tests/UltraNote.Updates.Tests/UltraNote.Updates.Tests.csproj" />
+  </Folder>
+</Solution>

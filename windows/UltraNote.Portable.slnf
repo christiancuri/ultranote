@@ -1,0 +1,17 @@
+{
+  "solution": {
+    "path": "UltraNote.slnx",
+    "projects": [
+      "src/UltraNote.Agents/UltraNote.Agents.csproj",
+      "src/UltraNote.Bridge/UltraNote.Bridge.csproj",
+      "src/UltraNote.Core/UltraNote.Core.csproj",
+      "src/UltraNote.Desktop/UltraNote.Desktop.csproj",
+      "src/UltraNote.Updates/UltraNote.Updates.csproj",
+      "tests/UltraNote.Agents.Tests/UltraNote.Agents.Tests.csproj",
+      "tests/UltraNote.Bridge.Tests/UltraNote.Bridge.Tests.csproj",
+      "tests/UltraNote.Core.Tests/UltraNote.Core.Tests.csproj",
+      "tests/UltraNote.Desktop.Tests/UltraNote.Desktop.Tests.csproj",
+      "tests/UltraNote.Updates.Tests/UltraNote.Updates.Tests.csproj"
+    ]
+  }
+}
