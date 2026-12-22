@@ -1,0 +1,84 @@
+name: Windows build
+
+# Tests and builds UltraNote for Windows (docs/windows-release.md). It publishes nothing: the owner signs, packs and
+# publishes the result from a Mac with pack.sh and publish.sh.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version (x.y.z), greater than the live one
+        required: true
+        type: string
+
+run-name: Windows ${{ inputs.version }}
+
+permissions: {}
+
+env:
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Check the input
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          if ($env:VERSION -notmatch '^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$') { throw 'version must be x.y.z' }
+
+      # The vectors and the editor bundle must have the same bytes as on the Mac.
+      - name: Keep LF line endings
+        run: git config --global core.autocrlf false
+
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5.4.0
+        with:
+          dotnet-version: 10.0.x
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Install pnpm
+        run: |
+          npm install --global pnpm@11.11.0
+          if ($LASTEXITCODE) { throw 'pnpm install failed' }
+
+      - name: Editor
+        working-directory: Editor
+        run: |
+          foreach ($step in @('install', '--frozen-lockfile'), @('typecheck'), @('test'), @('build')) {
+            pnpm @step
+            if ($LASTEXITCODE) { throw "pnpm $step failed" }
+          }
+
+      - name: Test
+        run: |
+          dotnet test windows/UltraNote.Portable.slnf --configuration Release
+          if ($LASTEXITCODE) { throw 'tests failed' }
+
+      - name: Build
+        env:
+          VERSION: ${{ inputs.version }}
+        run: ./windows/scripts/build.ps1 -Version $env:VERSION
+
+      # Not signed. pack.sh signs it on the owner's Mac, so no signing credential ever reaches GitHub.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ultranote-windows-build-${{ inputs.version }}
+          path: windows/artifacts/build/${{ inputs.version }}/
+          if-no-files-found: error
+          retention-days: 14

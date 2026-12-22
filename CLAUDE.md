@@ -73,5 +73,6 @@ app bundle (for example `build/editor` right after `make editor`, without rebuil
   that needs a test belongs in the package, not in the app target. Tests never use the network.
 - Code, comments, docs and commit messages are in English.
 - Never print or commit secrets or signing identifiers (team ids, certificate names or
-  hashes, keys). The team id lives only in the gitignored `.team-id` or in `$TEAM_ID`.
+  hashes, keys). The team id lives only in the gitignored `.team-id` or in `$TEAM_ID`. The Windows
+  signing account lives only in the gitignored `.azure-signing`.
 - No commits unless the owner asks.

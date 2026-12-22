@@ -9,7 +9,7 @@ EDITOR       := Editor
 # Development team for signing: $TEAM_ID, else the gitignored .team-id file. Never echoed.
 TEAM_ID ?= $(strip $(shell cat .team-id 2>/dev/null))
 
-.PHONY: gen editor build run test lint release publish sparkle-key clean
+.PHONY: gen editor build run test lint release publish sparkle-key clean win-test win-lint
 
 gen:
 	xcodegen generate --spec project.yml
@@ -72,3 +72,12 @@ sparkle-key:
 
 clean:
 	rm -rf build $(PROJECT) $(KIT)/.build
+
+# UltraNote for Windows (windows/): everything but the WinUI app builds and tests on the Mac.
+DOTNET ?= $(shell command -v dotnet || echo $(HOME)/.dotnet/dotnet)
+
+win-test:
+	$(DOTNET) test windows/UltraNote.Portable.slnf
+
+win-lint:
+	$(DOTNET) format windows/UltraNote.Portable.slnf --verify-no-changes

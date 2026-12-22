@@ -20,6 +20,7 @@ docs/plan.md
 
 # Signing: the development team id is local only
 .team-id
+.azure-signing
 
 # Secrets, signing material, Sparkle keys
 *.p12
@@ -30,3 +31,8 @@ docs/plan.md
 secrets/
 *.pem
 *_private_key*
+
+# Windows app
+windows/**/bin/
+windows/**/obj/
+windows/artifacts/
