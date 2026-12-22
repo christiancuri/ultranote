@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Screen models and services without XAML types: testable on macOS. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>UltraNote.Desktop</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../UltraNote.Agents/UltraNote.Agents.csproj" />
+    <ProjectReference Include="../UltraNote.Bridge/UltraNote.Bridge.csproj" />
+    <ProjectReference Include="../UltraNote.Core/UltraNote.Core.csproj" />
+    <ProjectReference Include="../UltraNote.Updates/UltraNote.Updates.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="UltraNote.Desktop.Tests" />
+  </ItemGroup>
+
+</Project>
