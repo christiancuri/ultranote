@@ -22,6 +22,7 @@ in `../UltraNote` and `../Packages/UltraNoteKit`; when in doubt, the Swift code 
 
 ## Rules
 
+- `../global.json` pins the .NET SDK for the Mac, the build machine and GitHub: a newer one brings new analyzer errors.
 - Zero warnings. Files at or under 600 lines; split partial classes as `Type.Feature.cs`.
 - Note ids always use `/`, also on Windows. Compare them ignoring case.
 - Opening a note must never rewrite its file. Never overwrite silently: keep the conflict copy logic.
