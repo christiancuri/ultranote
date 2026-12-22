@@ -17,7 +17,7 @@ struct MainWindowView: View {
         } detail: {
             EditorView(webView: model.editor.webView)
                 // Hidden until the page is up: no white flash before its first paint (dark mode).
-                .opacity(model.editorStatus == .ready ? 1 : 0)
+                .opacity(model.editorStatus == .ready && model.notes.selectedID != nil ? 1 : 0)
                 .background(Color(nsColor: .textBackgroundColor))
                 .safeAreaInset(edge: .top, spacing: 0) {
                     if model.find.isVisible {
@@ -43,6 +43,7 @@ struct MainWindowView: View {
         .frame(minWidth: 640, minHeight: 360)
         .environment(\.locale, Localization.shared.locale)
         .background(WindowFrameAutosave(name: "UltraNoteMainWindow"))
+        .modifier(SidebarDialogs(notes: notes))
         .confirmationDialog(
             L("Move “\(notes.pendingDeletion?.title ?? "")” to the Trash?"),
             isPresented: Binding(get: { notes.pendingDeletion != nil }, set: { if !$0 { notes.pendingDeletion = nil } })
@@ -50,7 +51,7 @@ struct MainWindowView: View {
             Button(L("Move to Trash"), role: .destructive) { notes.confirmDeletion() }
             Button(L("Cancel"), role: .cancel) { notes.pendingDeletion = nil }
         } message: {
-            Text(L("You can restore it from the Trash in Finder."))
+            Text(notes.trashRetentionDays.map { L("You can restore it from the Trash for \($0) days.") } ?? L("You can restore it from the Trash."))
         }
         .alert(
             "UltraNote",
@@ -74,9 +75,13 @@ struct MainWindowView: View {
                 .background(.background)
         } else if model.notes.isLoaded, model.notes.selectedID == nil {
             ContentUnavailableView {
-                Label(L("No Note Selected"), systemImage: "note.text")
+                if model.notes.notes.isEmpty {
+                    Label(L("No Notes"), systemImage: "note.text")
+                } else {
+                    Label(L("No Note Selected"), systemImage: "note.text")
+                }
             } description: {
-                Text(L("Pick a note in the sidebar or create one."))
+                Text(model.notes.notes.isEmpty ? L("Press ⌘N to write your first note.") : L("Pick a note in the sidebar or create one."))
             } actions: {
                 Button(L("New Note")) { model.notes.newNote() }
             }

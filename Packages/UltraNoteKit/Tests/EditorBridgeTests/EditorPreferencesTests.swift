@@ -18,6 +18,24 @@ struct EditorPreferencesTests {
         #expect(EditorPreferences(defaults: defaults) == preferences)
     }
 
+    @Test("trash retention: default 30 days, 0 means never, bad values fall back")
+    func trashRetention() throws {
+        let (defaults, name) = try makeDefaults()
+        defer { defaults.removePersistentDomain(forName: name) }
+        #expect(EditorPreferences(defaults: defaults).trashRetentionDays == 30)
+        var preferences = EditorPreferences()
+        preferences.trashRetentionDays = nil
+        preferences.save(to: defaults)
+        #expect(EditorPreferences(defaults: defaults).trashRetentionDays == nil)
+        preferences.trashRetentionDays = 90
+        preferences.save(to: defaults)
+        #expect(EditorPreferences(defaults: defaults).trashRetentionDays == 90)
+        for bad: Any in ["soon", -3, 100_000] {
+            defaults.set(bad, forKey: EditorPreferences.Key.trashRetentionDays)
+            #expect(EditorPreferences(defaults: defaults).trashRetentionDays == 30)
+        }
+    }
+
     @Test("bad stored values fall back to defaults")
     func lenient() throws {
         let (defaults, name) = try makeDefaults()

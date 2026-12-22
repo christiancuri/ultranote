@@ -3,6 +3,16 @@
 All notable changes to UltraNote. Each `## <version>` section is used as the
 GitHub Release notes and the in-app (Sparkle) update notes.
 
+## 0.3.0
+
+- **Folders.** Right-click the sidebar to create folders, and drag notes into them or use **Move to**. They are real folders inside your notes folder, so Finder and other apps see the same structure.
+- **Notes inside notes.** **New Subnote** (or dragging a note onto another) groups notes under a parent note, at any depth.
+- **Tags.** Right-click a note and choose **Tags…**. Tags are saved in the note's own Markdown file, show up in the sidebar to filter by, and `#tag` in the search field finds them.
+- **Trash.** Deleted notes and folders now go to UltraNote's own Trash, where you can restore them to the folder they came from. They are deleted for good after 30 days; choose 7, 30, 60 or 90 days, or never, in Settings.
+- **Fixed:** deleting every note no longer leaves the last note's text in the editor.
+
+All of this is optional: without folders or tags, the list looks the same as before.
+
 ## 0.2.2
 
 - **Fixed:** deleting the last character of a code block no longer deletes the next code block; deleting an empty code block now removes only that block.

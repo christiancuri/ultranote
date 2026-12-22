@@ -30,6 +30,8 @@ macOS 26 (Tahoe) or later on an Apple Silicon Mac (M1 or newer).
 
 ## Features
 
+- **Organize only if you want to.** Folders, notes inside notes, and tags, all from a right-click or by dragging. Folders are real folders on disk and tags live in each note's front matter.
+- **Trash with a safety net.** Deleted notes and folders can be restored for 30 days, or for as long as you set in Settings.
 - **Plain Markdown on disk.** One `.md` file per note in a folder you choose; images go to its `attachments/` folder. Open, sync or back up your notes with any tool. Edits save automatically, and changes made by other apps appear right away.
 - **A rich editor that stays out of the way.** Headings, bold, italic, strikethrough, inline code, links, bulleted, numbered and to-do lists, quotes, dividers and tables. Markdown shortcuts work as you type (`# `, `- `, `[ ] `, `` ``` ``).
 - **Slash menu.** Type `/` on an empty line to insert any block: text, headings, lists, a to-do list, a table, a code block, a quote, an image or a diagram.
@@ -129,7 +131,7 @@ Packages/UltraNoteKit/   All Swift logic and its tests
   EditorHost             WKWebView host, app:// scheme handler, async editor API
   AgentKit               Runs your Claude Code or Codex CLI for Ask AI (discovery, streaming, prompts)
   ExportKit              PDF, PNG, text and Markdown export
-  NotesCore              Notes on disk, titles and file names, search, folder watching
+  NotesCore              Notes on disk, folders, tags, Trash, titles and file names, search, folder watching
 Editor/                  The web editor (Vite + TypeScript + React + TipTap)
 Branding/                Icon sources, DMG background and volume icon
 scripts/                 release.sh, publish.sh, sparkle-tools.sh

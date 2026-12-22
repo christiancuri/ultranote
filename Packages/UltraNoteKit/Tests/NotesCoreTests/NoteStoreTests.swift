@@ -111,22 +111,6 @@ struct NoteStoreTests {
         #expect(try folder.names() == ["Hello World.md"])
     }
 
-    @Test func trashRemovesFromFolder() async throws {
-        let folder = try TemporaryFolder()
-        defer { folder.remove() }
-        let bin = try TemporaryFolder()
-        defer { bin.remove() }
-        // Never the real ~/.Trash: the store moves into this test's own folder.
-        let store = NoteStore(folder: folder.url) { url in
-            try FileManager.default.moveItem(at: url, to: bin.url.appending(path: url.lastPathComponent))
-        }
-        let note = try await store.create(markdown: "# Trash me")
-        try await store.trash(note.id)
-        #expect(try folder.names().isEmpty)
-        #expect(try bin.names() == [note.id])
-        #expect(try await store.list().isEmpty)
-    }
-
     @Test func externalChangeIsReportedAndReloads() async throws {
         let folder = try TemporaryFolder()
         defer { folder.remove() }

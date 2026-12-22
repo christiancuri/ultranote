@@ -61,6 +61,12 @@ private struct GeneralSettingsView: View {
                     Text(L("Dark")).tag(EditorTheme.dark)
                 }
                 .pickerStyle(.segmented)
+                Picker(L("Delete notes in the Trash"), selection: binding(\.trashRetentionDays)) {
+                    ForEach(EditorPreferences.trashRetentionChoices, id: \.self) { days in
+                        Text(L("After \(days) days")).tag(Int?.some(days))
+                    }
+                    Text(L("Never")).tag(Int?.none)
+                }
                 LabeledContent(L("Editor font size")) {
                     Stepper(value: binding(\.fontSize), in: EditorPreferences.fontSizeRange, step: 1) {
                         Text(L("\(Int(model.preferences.fontSize)) pt"))

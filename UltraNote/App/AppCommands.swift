@@ -24,12 +24,20 @@ struct AppCommands: Commands {
         CommandGroup(replacing: .newItem) {
             Button(L("New Note")) { model.notes.newNote() }
                 .keyboardShortcut("n")
+            Button(L("New Folder…")) {
+                let notes = model.notes
+                notes.folderPrompt = .new(parent: notes.selectedFolder ?? notes.selectedNote?.folder ?? "")
+            }
+            .keyboardShortcut("n", modifiers: [.command, .shift])
+            .disabled(!model.notes.isLoaded)
         }
         // No ⌘⌫ here: in the editor it deletes to the start of the line. ⌫ in the list works.
         CommandGroup(after: .newItem) {
             Divider()
             Button(L("Move to Trash…")) { model.notes.requestDeletion() }
                 .disabled(model.notes.selectedID == nil)
+            Button(L("Show Trash")) { model.notes.showTrash() }
+                .disabled(!model.notes.isLoaded)
         }
         CommandGroup(replacing: .importExport) {
             Menu(L("Export")) {

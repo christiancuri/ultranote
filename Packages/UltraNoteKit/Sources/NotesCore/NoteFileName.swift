@@ -54,4 +54,16 @@ public enum NoteFileName {
         }
         return "\(base) \(number).\(fileExtension)"
     }
+
+    /// `base`, or the first `base <n>` (n ≥ 2) not in `taken` (lowercased stems). Used where a
+    /// note `X.md` and a folder `X/` must both be free, so an unrelated note and folder never
+    /// pair up as a parent note by accident.
+    public static func uniqueStem(base: String, taken: Set<String>) -> String {
+        if !taken.contains(base.lowercased()) { return base }
+        var number = 2
+        while taken.contains("\(base) \(number)".lowercased()) {
+            number += 1
+        }
+        return "\(base) \(number)"
+    }
 }

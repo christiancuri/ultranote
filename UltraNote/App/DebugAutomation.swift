@@ -10,8 +10,13 @@ import NotesCore
 /// Name `dev.christiancuri.ultranote.debug`, `userInfo` `{ command, argument? }`:
 /// - `new` — ⌘N.
 /// - `type` — focuses the editor and inserts `argument` at the end, as if typed (autosave follows).
-/// - `select` — opens the note whose file name is `argument`.
-/// - `trash` — moves the note whose file name is `argument` to the Trash (no confirmation).
+/// - `select` — opens the note whose id (relative path, `Work/Plan.md`) is `argument`; a
+///   `folder:<path>` argument selects a folder row.
+/// - `trash` — moves the note whose id is `argument` to the Trash (no confirmation).
+/// - Folders and tags (`DebugAutomation+Folders.swift`): `newFolder`, `renameFolder`,
+///   `moveNote`, `moveFolder`, `drop`, `newChild`, `setTags`, `filterTag`, `trashFolder`.
+/// - `restore` — restores the Trash entry whose title is `argument`; `emptyTrash` empties it;
+///   `purgeTrash` runs the retention cleanup now.
 /// - `flush` — saves pending edits now.
 /// - `state` — writes `{ selected, notes: [{ id, title, snippet }], editorMarkdown, … }` as
 ///   JSON to the path in `argument` (see ``writeState(to:model:)``).
@@ -55,6 +60,15 @@ enum DebugAutomation {
         case "trash":
             notes.requestDeletion(of: argument)
             notes.confirmDeletion()
+        case "restore":
+            Task {
+                await notes.reloadTrash()
+                if let trashed = notes.trashedNotes.first(where: { $0.title == argument }) { notes.restore(trashed) }
+            }
+        case "emptyTrash":
+            notes.emptyTrash()
+        case "purgeTrash":
+            notes.purgeTrash()
         case "flush":
             Task { await notes.flush() }
         case "type":
@@ -62,7 +76,7 @@ enum DebugAutomation {
         case "state":
             Task { await writeState(to: argument, model: model) }
         default:
-            if !runPhase3to5(command, argument: argument, model: model) {
+            if !runPhase3to5(command, argument: argument, model: model), !runFolders(command, argument: argument, model: model) {
                 Log.app.error("debug automation: unknown command \(command, privacy: .public)")
             }
         }
@@ -180,8 +194,20 @@ enum DebugAutomation {
         let window = model.editor.webView.window
         let state: [String: Any] = [
             "selected": notes.selectedID ?? NSNull(),
-            "notes": notes.notes.map { ["id": $0.id, "title": $0.title, "snippet": $0.snippet] },
+            "notes": notes.notes.map { ["id": $0.id, "title": $0.title, "snippet": $0.snippet, "folder": $0.folder, "tags": $0.tags] },
+            "folders": notes.folders,
+            "tree": treeState(notes.tree),
+            "selectedFolder": notes.selectedFolder ?? NSNull(),
+            "tagFilter": notes.tagFilter ?? NSNull(),
+            "visibleNotes": notes.visibleNotes.map(\.id),
+            "allTags": notes.allTags,
             "editorMarkdown": markdown,
+            "trashed": notes.trashedNotes.map {
+                [
+                    "id": $0.id, "title": $0.title, "fileName": $0.fileName,
+                    "isFolder": $0.isFolder, "childCount": $0.childCount, "originalFolder": $0.originalFolder,
+                ] as [String: Any]
+            },
             "notesFolder": model.notesFolder.path(percentEncoded: false),
             "theme": model.preferences.theme.rawValue,
             "fontSize": model.preferences.fontSize,

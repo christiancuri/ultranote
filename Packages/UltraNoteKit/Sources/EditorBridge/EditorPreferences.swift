@@ -12,22 +12,31 @@ public struct EditorPreferences: Equatable, Sendable {
         public static let fontSize = "editorFontSize"
         public static let notesFolder = "notesFolderPath"
         public static let language = "interfaceLanguage"
+        public static let trashRetentionDays = "trashRetentionDays"
     }
+
+    /// The choices Settings offers for how long deleted notes stay in the Trash.
+    public static let trashRetentionChoices = [7, 30, 60, 90]
+    public static let defaultTrashRetentionDays = 30
 
     public var theme: EditorTheme
     public var fontSize: Double
     /// `nil`: the default folder.
     public var notesFolder: URL?
     public var language: AppLanguage
+    /// Days a deleted note stays in the Trash; `nil`: until the Trash is emptied.
+    public var trashRetentionDays: Int?
 
     public init(
         theme: EditorTheme = .system,
         fontSize: Double = EditorPreferences.defaultFontSize,
         notesFolder: URL? = nil,
-        language: AppLanguage = .system
+        language: AppLanguage = .system,
+        trashRetentionDays: Int? = EditorPreferences.defaultTrashRetentionDays
     ) {
         self.theme = theme
         self.language = language
+        self.trashRetentionDays = trashRetentionDays.map { $0 > 0 ? $0 : Self.defaultTrashRetentionDays }
         self.fontSize = Self.clamp(fontSize)
         self.notesFolder = notesFolder
     }
@@ -41,14 +50,24 @@ public struct EditorPreferences: Equatable, Sendable {
             theme: theme,
             fontSize: size.isFinite ? size : Self.defaultFontSize,
             notesFolder: path.map { URL(filePath: $0, directoryHint: .isDirectory) },
-            language: language
+            language: language,
+            trashRetentionDays: Self.retention(from: defaults.object(forKey: Key.trashRetentionDays))
         )
+    }
+
+    /// Stored as a day count; `0` means never. A missing or bad value is the default.
+    static func retention(from value: Any?) -> Int? {
+        guard let number = value as? NSNumber else { return defaultTrashRetentionDays }
+        let days = number.intValue
+        if days == 0 { return nil }
+        return (1...3650).contains(days) ? days : defaultTrashRetentionDays
     }
 
     public func save(to defaults: UserDefaults) {
         defaults.set(theme.rawValue, forKey: Key.theme)
         defaults.set(fontSize, forKey: Key.fontSize)
         defaults.set(language.rawValue, forKey: Key.language)
+        defaults.set(trashRetentionDays ?? 0, forKey: Key.trashRetentionDays)
         if let notesFolder {
             defaults.set(notesFolder.path(percentEncoded: false), forKey: Key.notesFolder)
         } else {

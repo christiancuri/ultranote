@@ -47,6 +47,7 @@ final class AppModel {
         }
         let notes = NotesModel(editor: editor)
         self.notes = notes
+        notes.trashRetentionDays = preferences.trashRetentionDays
         editor.onContentChanged = { change in
             Log.app.debug("contentChanged note=\(change.noteId, privacy: .public) revision=\(change.revision) bytes=\(change.markdown.utf8.count)")
             notes.contentChanged(change)
@@ -96,6 +97,7 @@ final class AppModel {
         next.save(to: Self.defaults)
         applyWindowAppearance()
         Localization.shared.apply(next.language)
+        notes.trashRetentionDays = next.trashRetentionDays
         if editor.isReady {
             Task { try? await editor.setAppearance(next.appearance) }
         }

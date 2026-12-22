@@ -1,27 +1,85 @@
 import Foundation
 
-/// One note: a Markdown file at the top level of the notes folder.
+/// One note: a Markdown file in the notes folder or one of its subfolders.
 ///
-/// The identity is the file name (`Groceries.md`). It changes when the title changes and the
-/// store renames the file, so callers that keep a note open follow the id that ``NoteStore``
-/// returns from each save.
+/// The identity is the path relative to the notes folder (`Work/Plan.md`; a note at the top
+/// level is its bare file name, `Plan.md`). It changes when the title changes and the store
+/// renames the file, or when the note moves, so callers that keep a note open follow the id
+/// that ``NoteStore`` returns.
 public struct Note: Identifiable, Hashable, Sendable {
-    /// The file name, extension included.
+    /// The relative path, extension included.
     public let id: String
     public let url: URL
+    /// The relative folder holding the note, `""` at the top level.
+    public let folder: String
     public let title: String
     /// A short plain-text preview of the text after the title.
     public let snippet: String
     public let modified: Date
+    /// The whole file, front matter included.
     public let markdown: String
+    /// The Markdown without its front matter: what the editor shows and ``NoteStore/save(_:markdown:)`` takes.
+    public let body: String
+    /// The tags in the front matter.
+    public let tags: [String]
+    /// Whether a folder with the same name sits next to the file (`Project.md` + `Project/`):
+    /// the note is a parent and that folder holds its children.
+    public let isParent: Bool
 
+    /// A note at the top level (the id is the file name).
     public init(url: URL, markdown: String, modified: Date) {
-        id = url.lastPathComponent
+        self.init(id: url.lastPathComponent, url: url, markdown: markdown, modified: modified)
+    }
+
+    public init(id: String, url: URL, markdown: String, modified: Date, isParent: Bool = false) {
+        self.id = id
         self.url = url
         self.markdown = markdown
         self.modified = modified
-        title = NoteText.title(of: markdown)
-        snippet = NoteText.snippet(of: markdown)
+        self.isParent = isParent
+        folder = NotePath.parent(of: id)
+        body = FrontMatter.split(markdown).body
+        tags = FrontMatter.tags(in: markdown)
+        title = NoteText.title(of: body)
+        snippet = NoteText.snippet(of: body)
+    }
+
+    /// The file name, extension included.
+    public var fileName: String { NotePath.name(of: id) }
+
+    /// The relative path of the folder that holds (or would hold) this note's children:
+    /// the id without `.md`.
+    public var childrenFolder: String { NotePath.stem(of: id) }
+}
+
+/// Relative paths inside the notes folder, `/`-separated.
+public enum NotePath {
+    /// The folder part of `path`, `""` at the top level.
+    public static func parent(of path: String) -> String {
+        guard let slash = path.lastIndex(of: "/") else { return "" }
+        return String(path[..<slash])
+    }
+
+    /// The last component.
+    public static func name(of path: String) -> String {
+        guard let slash = path.lastIndex(of: "/") else { return path }
+        return String(path[path.index(after: slash)...])
+    }
+
+    /// `path` without a trailing `.md`.
+    public static func stem(of path: String) -> String {
+        let suffix = "." + NoteFileName.fileExtension
+        return path.lowercased().hasSuffix(suffix) ? String(path.dropLast(suffix.count)) : path
+    }
+
+    /// `folder/name`, or `name` when `folder` is the top level.
+    public static func join(_ folder: String, _ name: String) -> String {
+        folder.isEmpty ? name : folder + "/" + name
+    }
+
+    /// Whether `path` is `ancestor` or inside it.
+    public static func isSameOrInside(_ path: String, _ ancestor: String) -> Bool {
+        ancestor.isEmpty || path.lowercased() == ancestor.lowercased() || path.lowercased().hasPrefix(ancestor.lowercased() + "/")
     }
 }
 
