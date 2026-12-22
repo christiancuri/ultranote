@@ -1,0 +1,171 @@
+<UserControl
+    x:Class="UltraNote.App.Settings.AIPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:UltraNote.App.Controls"
+    xmlns:local="using:UltraNote.App.Settings">
+  <StackPanel MaxWidth="1000" Padding="32,8,32,32" Spacing="4">
+    <controls:SettingCard Title="{x:Bind T.Get('AIEnable')}" Description="{x:Bind T.Get('AIAbout')}">
+      <ToggleSwitch
+          Margin="0,0,-12,0"
+          MinWidth="0"
+          AutomationProperties.AutomationId="AIEnabled"
+          IsOn="{x:Bind Model.IsEnabled, Mode=TwoWay}"
+          OffContent=""
+          OnContent="" />
+    </controls:SettingCard>
+
+    <StackPanel x:Name="Rest" Spacing="4" Visibility="{x:Bind Model.IsEnabled, Mode=OneWay}">
+      <controls:SettingCard Title="{x:Bind T.Get('AIAnsweredBy')}">
+        <ComboBox
+            MinWidth="180"
+            AutomationProperties.AutomationId="AIProvider"
+            ItemsSource="{x:Bind Model.Providers}"
+            SelectedItem="{x:Bind Model.SelectedProvider, Mode=TwoWay}" />
+      </controls:SettingCard>
+      <Grid Style="{StaticResource SettingCardStyle}" ColumnSpacing="12">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <Grid Width="20" Height="20">
+          <ProgressRing Width="16" Height="16" IsActive="{x:Bind Model.IsCheckingStatus, Mode=OneWay}" />
+          <FontIcon
+              FontSize="16"
+              Foreground="{ThemeResource SystemFillColorSuccessBrush}"
+              Glyph="&#xE930;"
+              Visibility="{x:Bind local:AIPage.IsFine(Model.StatusKind), Mode=OneWay}" />
+          <FontIcon
+              FontSize="16"
+              Foreground="{ThemeResource SystemFillColorCautionBrush}"
+              Glyph="&#xE7BA;"
+              Visibility="{x:Bind local:AIPage.IsProblem(Model.StatusKind), Mode=OneWay}" />
+        </Grid>
+        <TextBlock
+            x:Name="StatusLine"
+            Grid.Column="1"
+            VerticalAlignment="Center"
+            AutomationProperties.AutomationId="AIStatus"
+            AutomationProperties.LiveSetting="Polite"
+            IsTextSelectionEnabled="True"
+            Text="{x:Bind Model.StatusText, Mode=OneWay}"
+            TextWrapping="Wrap"
+            ToolTipService.ToolTip="{x:Bind Model.ProgramPath, Mode=OneWay}" />
+        <Button
+            Grid.Column="2"
+            AutomationProperties.AutomationId="AICheckAgain"
+            Command="{x:Bind Model.CheckAgainCommand}"
+            Content="{x:Bind T.Get('AICheckAgain')}" />
+      </Grid>
+
+      <TextBlock Style="{StaticResource SettingSectionStyle}" Text="{x:Bind T.Get('AIAnswers')}" />
+      <controls:SettingCard Title="{x:Bind T.Get('AIModel')}" Description="{x:Bind ModelText(Model.IsLoadingModels, Model.ShowsModelsError, Model.ModelDescription), Mode=OneWay}">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Button
+              AutomationProperties.AutomationId="AIReloadModels"
+              Command="{x:Bind Model.ReloadModelsCommand}"
+              Content="{x:Bind T.Get('TryAgain')}"
+              Visibility="{x:Bind Model.ShowsModelsError, Mode=OneWay}" />
+          <ComboBox
+              MinWidth="180"
+              MaxWidth="280"
+              AutomationProperties.AutomationId="AIModel"
+              AutomationProperties.Name="{x:Bind T.Get('AIModel')}"
+              ItemsSource="{x:Bind Model.Models, Mode=OneWay}"
+              SelectedItem="{x:Bind Model.SelectedModel, Mode=TwoWay}" />
+        </StackPanel>
+      </controls:SettingCard>
+      <controls:SettingCard Title="{x:Bind T.Get('AIEffort')}" Visibility="{x:Bind Model.ShowsEffort, Mode=OneWay}">
+        <ComboBox
+            MinWidth="180"
+            AutomationProperties.AutomationId="AIEffort"
+            ItemsSource="{x:Bind Model.Efforts, Mode=OneWay}"
+            SelectedItem="{x:Bind Model.SelectedEffort, Mode=TwoWay}" />
+      </controls:SettingCard>
+      <controls:SettingCard
+          Title="{x:Bind T.Get('AIFastMode')}"
+          Description="{x:Bind T.Get('AIFastModeHelp')}"
+          Visibility="{x:Bind Model.ShowsFastMode, Mode=OneWay}">
+        <ToggleSwitch
+            Margin="0,0,-12,0"
+            MinWidth="0"
+            AutomationProperties.AutomationId="AIFastMode"
+            IsOn="{x:Bind Model.IsFastMode, Mode=TwoWay}"
+            OffContent=""
+            OnContent="" />
+      </controls:SettingCard>
+      <controls:SettingCard Title="{x:Bind T.Get('AIIncludeNote')}" Description="{x:Bind T.Get('AIIncludeNoteHelp')}">
+        <ToggleSwitch
+            Margin="0,0,-12,0"
+            MinWidth="0"
+            AutomationProperties.AutomationId="AIIncludeNote"
+            IsOn="{x:Bind Model.IncludesNote, Mode=TwoWay}"
+            OffContent=""
+            OnContent="" />
+      </controls:SettingCard>
+      <controls:SettingCard Title="{x:Bind Model.ConversationWindowLabel, Mode=OneWay}" Description="{x:Bind Model.ConversationWindowHelp, Mode=OneWay}">
+        <ComboBox
+            MinWidth="180"
+            AutomationProperties.AutomationId="AIConversationWindow"
+            ItemsSource="{x:Bind Model.ConversationWindows, Mode=OneWay}"
+            SelectedItem="{x:Bind Model.SelectedConversationWindow, Mode=TwoWay}" />
+      </controls:SettingCard>
+
+      <Expander
+          Margin="0,16,0,0"
+          HorizontalAlignment="Stretch"
+          HorizontalContentAlignment="Stretch"
+          AutomationProperties.AutomationId="AIAdvanced"
+          Header="{x:Bind T.Get('AIAdvanced')}">
+        <StackPanel Spacing="16">
+          <TextBlock Style="{StaticResource SettingDescriptionStyle}" Text="{x:Bind T.Get('AIPathHelp')}" />
+          <Grid ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBox
+                AutomationProperties.AutomationId="AIClaudePath"
+                Header="{x:Bind Model.ClaudePath.Title, Mode=OneWay}"
+                IsSpellCheckEnabled="False"
+                KeyDown="OnPathKeyDown"
+                LostFocus="OnPathLostFocus"
+                PlaceholderText="{x:Bind Model.ClaudePath.Placeholder, Mode=OneWay}"
+                Tag="claude"
+                Text="{x:Bind Model.ClaudePath.Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+            <Button
+                Grid.Column="1"
+                VerticalAlignment="Bottom"
+                AutomationProperties.AutomationId="AIClaudeBrowse"
+                AutomationProperties.HelpText="{x:Bind Model.ClaudePath.Title, Mode=OneWay}"
+                Command="{x:Bind Model.ClaudePath.BrowseCommand}"
+                Content="{x:Bind T.Get('Choose')}" />
+          </Grid>
+          <Grid ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBox
+                AutomationProperties.AutomationId="AICodexPath"
+                Header="{x:Bind Model.CodexPath.Title, Mode=OneWay}"
+                IsSpellCheckEnabled="False"
+                KeyDown="OnPathKeyDown"
+                LostFocus="OnPathLostFocus"
+                PlaceholderText="{x:Bind Model.CodexPath.Placeholder, Mode=OneWay}"
+                Tag="codex"
+                Text="{x:Bind Model.CodexPath.Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+            <Button
+                Grid.Column="1"
+                VerticalAlignment="Bottom"
+                AutomationProperties.AutomationId="AICodexBrowse"
+                AutomationProperties.HelpText="{x:Bind Model.CodexPath.Title, Mode=OneWay}"
+                Command="{x:Bind Model.CodexPath.BrowseCommand}"
+                Content="{x:Bind T.Get('Choose')}" />
+          </Grid>
+        </StackPanel>
+      </Expander>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

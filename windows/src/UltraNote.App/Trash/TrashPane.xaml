@@ -1,0 +1,104 @@
+<UserControl
+    x:Class="UltraNote.App.Trash.TrashPane"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:UltraNote.App.Trash"
+    xmlns:model="using:UltraNote.Desktop.Trash">
+  <Grid Padding="32,24,32,0" RowSpacing="16">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+    <Grid MaxWidth="1000" ColumnSpacing="16">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <StackPanel Spacing="4">
+        <TextBlock
+            AutomationProperties.HeadingLevel="Level1"
+            Style="{StaticResource TitleTextBlockStyle}"
+            Text="{x:Bind T.Get('Trash')}" />
+        <TextBlock
+            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+            Text="{x:Bind Model.RetentionText, Mode=OneWay}"
+            TextWrapping="Wrap" />
+      </StackPanel>
+      <Button
+          x:Name="EmptyButton"
+          Grid.Column="1"
+          VerticalAlignment="Bottom"
+          AutomationProperties.AutomationId="EmptyTrash"
+          Command="{x:Bind Model.EmptyCommand}"
+          Content="{x:Bind T.Get('EmptyTrashMenu')}" />
+    </Grid>
+
+    <ListView
+        x:Name="List"
+        Grid.Row="1"
+        MaxWidth="1000"
+        Padding="0,0,0,24"
+        HorizontalContentAlignment="Stretch"
+        AutomationProperties.AutomationId="TrashList"
+        AutomationProperties.Name="{x:Bind T.Get('Trash')}"
+        ItemsSource="{x:Bind Model.Rows}"
+        SelectionMode="None">
+      <ListView.ItemContainerStyle>
+        <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
+          <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+          <Setter Property="Padding" Value="0" />
+          <Setter Property="Margin" Value="0,0,0,4" />
+        </Style>
+      </ListView.ItemContainerStyle>
+      <ListView.ItemTemplate>
+        <DataTemplate x:DataType="model:TrashRow">
+          <Grid Style="{StaticResource SettingCardStyle}" AutomationProperties.Name="{x:Bind Title}">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <FontIcon
+                FontSize="18"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Glyph="{x:Bind local:TrashPane.Glyph(IsFolder)}" />
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+              <TextBlock Text="{x:Bind Title}" TextTrimming="CharacterEllipsis" />
+              <TextBlock
+                  Style="{StaticResource SettingDescriptionStyle}"
+                  Text="{x:Bind Detail, Mode=OneWay}"
+                  TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+            <Button
+                Grid.Column="2"
+                Command="{x:Bind RestoreCommand}"
+                Content="{x:Bind local:TrashPane.RestoreText(Title)}" />
+            <Button
+                Grid.Column="3"
+                Margin="-8,0,0,0"
+                AutomationProperties.Name="{x:Bind local:TrashPane.DeleteText(Title)}"
+                Command="{x:Bind DeleteCommand}"
+                Style="{StaticResource SubtleIconButtonStyle}"
+                ToolTipService.ToolTip="{x:Bind local:TrashPane.DeleteText(Title)}">
+              <FontIcon FontSize="16" Glyph="&#xE74D;" />
+            </Button>
+          </Grid>
+        </DataTemplate>
+      </ListView.ItemTemplate>
+    </ListView>
+
+    <StackPanel
+        x:Name="EmptyState"
+        Grid.Row="1"
+        HorizontalAlignment="Center"
+        VerticalAlignment="Center"
+        Spacing="12">
+      <FontIcon
+          FontSize="40"
+          Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+          Glyph="&#xE74D;" />
+      <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="{x:Bind T.Get('TrashIsEmpty')}" />
+    </StackPanel>
+  </Grid>
+</UserControl>

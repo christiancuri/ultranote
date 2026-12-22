@@ -1,0 +1,251 @@
+<UserControl
+    x:Class="UltraNote.App.Sidebar.SidebarPane"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:UltraNote.App.Sidebar"
+    xmlns:model="using:UltraNote.Desktop.Sidebar">
+  <UserControl.Resources>
+    <DataTemplate x:Key="RowTemplate" x:DataType="model:SidebarRow">
+      <Grid
+          Margin="{x:Bind local:RowLook.Indent(Depth), Mode=OneWay}"
+          MinHeight="28"
+          Padding="0,5,4,5"
+          CornerRadius="4"
+          ToolTipService.ToolTip="{x:Bind Title, Mode=OneWay}">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="22" />
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Button
+            Width="22"
+            Height="22"
+            Padding="0"
+            VerticalAlignment="Top"
+            AutomationProperties.AccessibilityView="Raw"
+            Click="OnChevronClick"
+            IsTabStop="False"
+            Style="{StaticResource SubtleIconButtonStyle}"
+            Visibility="{x:Bind HasChildren, Mode=OneWay}">
+          <FontIcon FontSize="9" Glyph="{x:Bind local:RowLook.Chevron(IsExpanded), Mode=OneWay}" />
+        </Button>
+        <FontIcon
+            Grid.Column="1"
+            Margin="2,0,8,0"
+            FontSize="15"
+            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+            Glyph="{x:Bind local:RowLook.Folder(IsExpanded), Mode=OneWay}"
+            Visibility="{x:Bind IsFolder}" />
+        <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="1">
+          <TextBlock
+              Style="{StaticResource BodyTextBlockStyle}"
+              Text="{x:Bind Title, Mode=OneWay}"
+              TextTrimming="CharacterEllipsis"
+              TextWrapping="NoWrap" />
+          <TextBlock
+              Foreground="{ThemeResource SystemFillColorCautionBrush}"
+              Style="{StaticResource CaptionTextBlockStyle}"
+              Text="{x:Bind ConflictText, Mode=OneWay}"
+              TextTrimming="CharacterEllipsis"
+              TextWrapping="NoWrap"
+              Visibility="{x:Bind local:RowLook.VisibleIfAny(ConflictText), Mode=OneWay}" />
+          <TextBlock
+              Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+              Style="{StaticResource CaptionTextBlockStyle}"
+              TextTrimming="CharacterEllipsis"
+              TextWrapping="NoWrap"
+              Visibility="{x:Bind local:RowLook.VisibleUnless(IsFolder)}"><Run Text="{x:Bind DateText, Mode=OneWay}" /><Run Text=" · " /><Run Text="{x:Bind Snippet, Mode=OneWay}" /></TextBlock>
+          <TextBlock
+              Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+              Style="{StaticResource CaptionTextBlockStyle}"
+              Text="{x:Bind FolderText, Mode=OneWay}"
+              TextTrimming="CharacterEllipsis"
+              TextWrapping="NoWrap"
+              Visibility="{x:Bind local:RowLook.VisibleIfAny(FolderText), Mode=OneWay}" />
+          <TextBlock
+              Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+              Style="{StaticResource CaptionTextBlockStyle}"
+              Text="{x:Bind local:RowLook.Tags(Tags), Mode=OneWay}"
+              TextTrimming="CharacterEllipsis"
+              TextWrapping="NoWrap"
+              Visibility="{x:Bind local:RowLook.VisibleIfTags(Tags), Mode=OneWay}" />
+        </StackPanel>
+      </Grid>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <Grid RowSpacing="8">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+
+    <Grid Margin="12,4,12,0" ColumnSpacing="4">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <Button
+          x:Name="NewNoteButton"
+          HorizontalAlignment="Stretch"
+          AutomationProperties.AutomationId="NewNote"
+          AutomationProperties.Name="{x:Bind T.Get('NewNote')}"
+          Command="{x:Bind NewNote}">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <FontIcon FontSize="14" Glyph="&#xE70F;" />
+          <TextBlock Text="{x:Bind T.Get('NewNote')}" />
+        </StackPanel>
+      </Button>
+      <Button
+          x:Name="NewFolderButton"
+          Grid.Column="1"
+          AutomationProperties.AutomationId="NewFolder"
+          AutomationProperties.Name="{x:Bind T.Get('NewFolder')}"
+          Command="{x:Bind NewFolder}"
+          Style="{StaticResource SubtleIconButtonStyle}">
+        <FontIcon FontSize="16" Glyph="&#xE8F4;" />
+      </Button>
+    </Grid>
+
+    <Grid Grid.Row="1" Margin="12,0" ColumnSpacing="4">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <AutoSuggestBox
+          x:Name="SearchBox"
+          AutomationProperties.AutomationId="Search"
+          AutomationProperties.Name="{x:Bind T.Get('Search')}"
+          PlaceholderText="{x:Bind T.Get('Search')}"
+          PreviewKeyDown="OnSearchKeyDown"
+          QueryIcon="Find"
+          TextChanged="OnSearchTextChanged" />
+      <Button
+          x:Name="TagsButton"
+          Grid.Column="1"
+          AutomationProperties.AutomationId="TagFilter"
+          AutomationProperties.Name="{x:Bind T.Get('FilterByTag')}"
+          Style="{StaticResource SubtleIconButtonStyle}"
+          ToolTipService.ToolTip="{x:Bind T.Get('FilterByTag')}">
+        <FontIcon FontSize="16" Glyph="&#xE8EC;" />
+        <Button.Flyout>
+          <MenuFlyout x:Name="TagsMenu" Opening="OnTagsMenuOpening" Placement="BottomEdgeAlignedRight" />
+        </Button.Flyout>
+      </Button>
+    </Grid>
+
+    <Grid
+        x:Name="FilterBar"
+        Grid.Row="2"
+        Margin="12,0"
+        Padding="10,2,2,2"
+        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+        BorderThickness="1"
+        CornerRadius="{ThemeResource ControlCornerRadius}"
+        Visibility="Collapsed">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <TextBlock x:Name="FilterText" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+      <Button
+          Grid.Column="1"
+          Width="28"
+          Height="28"
+          Padding="0"
+          AutomationProperties.AutomationId="ClearFilter"
+          AutomationProperties.Name="{x:Bind T.Get('ClearFilter')}"
+          Click="OnClearFilter"
+          Style="{StaticResource SubtleIconButtonStyle}"
+          ToolTipService.ToolTip="{x:Bind T.Get('ShowAllNotes')}">
+        <FontIcon FontSize="10" Glyph="&#xE711;" />
+      </Button>
+    </Grid>
+
+    <local:SidebarList
+        x:Name="List"
+        Grid.Row="3"
+        Padding="4,0,4,8"
+        AllowDrop="True"
+        AutomationProperties.AutomationId="Notes"
+        AutomationProperties.Name="{x:Bind T.Get('NotesList')}"
+        CanDragItems="True"
+        ContextRequested="OnContextRequested"
+        DoubleTapped="OnDoubleTapped"
+        DragItemsCompleted="OnDragItemsCompleted"
+        DragItemsStarting="OnDragItemsStarting"
+        DragLeave="OnDragLeave"
+        DragOver="OnDragOver"
+        Drop="OnDrop"
+        IsItemClickEnabled="True"
+        ItemClick="OnItemClick"
+        ItemTemplate="{StaticResource RowTemplate}"
+        PreviewKeyDown="OnListKeyDown"
+        SelectionChanged="OnSelectionChanged"
+        SelectionMode="Single">
+      <ListView.ItemContainerStyle>
+        <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
+          <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+          <Setter Property="MinHeight" Value="32" />
+          <Setter Property="Padding" Value="8,0,4,0" />
+        </Style>
+      </ListView.ItemContainerStyle>
+      <ListView.ItemContainerTransitions>
+        <TransitionCollection />
+      </ListView.ItemContainerTransitions>
+    </local:SidebarList>
+
+    <StackPanel
+        x:Name="EmptyState"
+        Grid.Row="3"
+        Margin="20,48,20,0"
+        HorizontalAlignment="Center"
+        IsHitTestVisible="False"
+        Spacing="4"
+        Visibility="Collapsed">
+      <TextBlock x:Name="EmptyTitle" Style="{StaticResource BodyStrongTextBlockStyle}" TextAlignment="Center" TextWrapping="Wrap" />
+      <TextBlock
+          x:Name="EmptyText"
+          Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+          Style="{StaticResource CaptionTextBlockStyle}"
+          TextAlignment="Center" />
+    </StackPanel>
+
+    <Grid
+        Grid.Row="4"
+        Padding="8,4,8,8"
+        BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+        BorderThickness="0,1,0,0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <Button
+          x:Name="TrashButton"
+          HorizontalAlignment="Stretch"
+          HorizontalContentAlignment="Left"
+          AutomationProperties.AutomationId="ShowTrash"
+          Command="{x:Bind ShowTrash}"
+          Style="{StaticResource SubtleIconButtonStyle}"
+          ToolTipService.ToolTip="{x:Bind T.Get('ShowDeletedNotes')}">
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <FontIcon FontSize="16" Glyph="&#xE74D;" />
+          <TextBlock x:Name="TrashText" />
+        </StackPanel>
+      </Button>
+      <Button
+          x:Name="SettingsButton"
+          Grid.Column="1"
+          AutomationProperties.AutomationId="ShowSettings"
+          AutomationProperties.Name="{x:Bind T.Get('Settings')}"
+          Command="{x:Bind ShowSettings}"
+          Style="{StaticResource SubtleIconButtonStyle}">
+        <FontIcon FontSize="16" Glyph="&#xE713;" />
+      </Button>
+    </Grid>
+  </Grid>
+</UserControl>
