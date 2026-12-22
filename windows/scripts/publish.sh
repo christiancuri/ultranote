@@ -64,15 +64,16 @@ fetch() {
   die "$FEED_URL/$1 answered $code"
 }
 
-# verify <name> <sha256>: the public bytes match, allowing for a short delay after the upload.
+# verify <name> <sha256>: the public bytes match. GitHub can repeat an answer from before the upload, such as a 404, for about
+# a minute (seen 2026-12-22), so this waits up to three.
 verify() {
   local i
-  for i in 1 2 3 4 5 6; do
+  for ((i = 1; i <= 36; i++)); do
     if fetch "$1" "$WORK/verify" && [[ "$(sha256 "$WORK/verify")" == "$2" ]]; then
       echo "verified $1"
       return 0
     fi
-    [[ "$i" == 6 ]] || sleep "$RETRY_DELAY"
+    [[ "$i" == 36 ]] || sleep "$RETRY_DELAY"
   done
   return 1
 }

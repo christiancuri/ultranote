@@ -4,10 +4,11 @@
 
 # UltraNote
 
-**A fast, local-first notes app for the Mac. Every note is a plain Markdown file you own.**
+**A fast, local-first notes app for Mac and Windows. Every note is a plain Markdown file you own.**
 
 [![macOS 26+](https://img.shields.io/badge/macOS-26%2B-5B3FD9?logo=apple&logoColor=white)](#requirements)
 [![Apple Silicon](https://img.shields.io/badge/Apple%20Silicon-arm64-5B3FD9)](#requirements)
+[![Windows 11](https://img.shields.io/badge/Windows-11%20x64-5B3FD9)](#requirements)
 [![Swift 6](https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white)](https://www.swift.org)
 [![Latest release](https://img.shields.io/github/v/release/christiancuri/ultranote?color=7B61FF&label=release)](https://github.com/christiancuri/ultranote/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
@@ -18,15 +19,26 @@
 
 ## Download
 
+### Mac
+
 **[Download the latest release](https://github.com/christiancuri/ultranote/releases/latest)**: open the `.dmg` and drag UltraNote to Applications.
 
 - Signed with a Developer ID and notarized by Apple, so it opens without Gatekeeper warnings.
 - Updates itself through [Sparkle](https://sparkle-project.org), checking for a new version every hour. Turn automatic checks off in Settings, or use **UltraNote › Check for Updates…** at any time.
-- Your notes live in `~/Documents/UltraNote` until you pick another folder in Settings.
+
+### Windows
+
+**[Download the installer](https://github.com/christiancuri/ultranote/releases/download/windows-feed/UltraNote-win-x64-Setup.exe)** and open it. It needs no administrator rights.
+
+- Signed by Copera LLC. The app is new, so Windows may still show a warning: check the publisher under **More info**, then choose **Run anyway**.
+- Updates itself through [Velopack](https://velopack.io), checking for a new version every hour.
+
+Your notes live in the `UltraNote` folder inside Documents until you pick another folder in Settings. Both apps use the same files.
 
 ### Requirements
 
-macOS 26 (Tahoe) or later on an Apple Silicon Mac (M1 or newer).
+- **Mac:** macOS 26 (Tahoe) or later on Apple Silicon (M1 or newer).
+- **Windows:** Windows 11 (22H2 or later), 64-bit Intel or AMD.
 
 ## Features
 
@@ -38,7 +50,7 @@ macOS 26 (Tahoe) or later on an Apple Silicon Mac (M1 or newer).
 - **Code blocks** with syntax highlighting for common languages.
 - **Mermaid diagrams.** Write a flowchart, sequence diagram or chart in a `mermaid` block and see it rendered in place.
 - **Images.** Paste or drop images into a note.
-- **Ask AI, answered by your own Claude Code or Codex.** Type `/` → **Ask AI**, select text and click **✦ Ask AI**, or press ⌘J: improve, fix grammar, shorten, expand, summarize, translate or explain, or ask anything. UltraNote runs the `claude` or `codex` command-line tool already on your Mac with your own subscription: no API key and no UltraNote server.
+- **Ask AI, answered by your own Claude Code or Codex.** Type `/` → **Ask AI**, select text and click **✦ Ask AI**, or press ⌘J: improve, fix grammar, shorten, expand, summarize, translate or explain, or ask anything. UltraNote runs the `claude` or `codex` command-line tool already on your computer with your own subscription: no API key and no UltraNote server.
 - **Search and find.** Filter every note from the sidebar search, and find inside the open note with ⌘F.
 - **Export and print.** PDF (paginated or one long page), PNG, plain text or Markdown, print, or copy the note as Markdown.
 - **Light and dark.** Follows the system or a theme you pick, with an adjustable editor font size. The interface is in English or Brazilian Portuguese.
@@ -64,6 +76,8 @@ macOS 26 (Tahoe) or later on an Apple Silicon Mac (M1 or newer).
 
 ## Keyboard shortcuts
 
+On the Mac. On Windows, most use Ctrl in place of ⌘; text and headings are Ctrl+0 to Ctrl+3, and a code block is Ctrl+Shift+K.
+
 | Shortcut | Action |
 | --- | --- |
 | ⌘N | New note |
@@ -84,11 +98,11 @@ Every block, including tables, diagrams and images, is also in the **Format** me
 
 ## Privacy
 
-UltraNote is local-first. Your notes stay on your Mac unless you use Ask AI: there is no account, no cloud service, no analytics and no telemetry. The only network request the app makes on its own is the hourly update check against this repository's GitHub Releases, which you can turn off in Settings. Ask AI only runs when you ask: it hands your request, plus the selection and (unless you turn it off in Settings) the open note, to the Claude Code or Codex tool installed on your Mac, which sends them to Anthropic or OpenAI under your own account. Turn AI off in Settings to hide it entirely. Links in your notes open in your browser.
+UltraNote is local-first. Your notes stay on your computer unless you use Ask AI: there is no account, no cloud service, no analytics and no telemetry. The only network request the app makes on its own is the hourly update check against this repository's GitHub Releases, which you can turn off in Settings. Ask AI only runs when you ask: it hands your request, plus the selection and (unless you turn it off in Settings) the open note, to the Claude Code or Codex tool installed on your computer, which sends them to Anthropic or OpenAI under your own account. Turn AI off in Settings to hide it entirely. Links in your notes open in your browser.
 
 ## Build from source
 
-Requirements: Xcode 26, [XcodeGen](https://github.com/yonaskolb/XcodeGen), [SwiftLint](https://github.com/realm/SwiftLint) and [pnpm](https://pnpm.io) (for the editor bundle).
+This builds the Mac app; for Windows see [`windows/CLAUDE.md`](windows/CLAUDE.md). Requirements: Xcode 26, [XcodeGen](https://github.com/yonaskolb/XcodeGen), [SwiftLint](https://github.com/realm/SwiftLint) and [pnpm](https://pnpm.io) (for the editor bundle).
 
 ```sh
 brew install xcodegen swiftlint pnpm
@@ -133,6 +147,8 @@ Packages/UltraNoteKit/   All Swift logic and its tests
   ExportKit              PDF, PNG, text and Markdown export
   NotesCore              Notes on disk, folders, tags, Trash, titles and file names, search, folder watching
 Editor/                  The web editor (Vite + TypeScript + React + TipTap)
+windows/                 The Windows app (C#, WinUI 3, WebView2), with its tests and release scripts
+shared/vectors/          Cases both apps are tested against
 Branding/                Icon sources, DMG background and volume icon
 scripts/                 release.sh, publish.sh, sparkle-tools.sh
 project.yml              XcodeGen spec
@@ -140,7 +156,7 @@ project.yml              XcodeGen spec
 
 ## Releasing
 
-Releases are tagged `v<x.y.z>` and published as GitHub Releases. The build number is the commit count, so it always grows.
+This is the Mac app; for Windows see [`docs/windows-release.md`](docs/windows-release.md). Releases are tagged `v<x.y.z>` and published as GitHub Releases. The build number is the commit count, so it always grows.
 
 ```sh
 make release VERSION=0.2.0              # signed, notarized and stapled DMG + zip + checksums in build/release/dist
