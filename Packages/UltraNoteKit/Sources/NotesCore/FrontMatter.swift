@@ -12,9 +12,10 @@ import Foundation
 /// scalar `a, b`). Every other line is kept verbatim. ``split(_:)`` cuts the text without
 /// changing a byte, so `header + body` is always the original text.
 ///
-/// Lenient: an opening `---` without a closing line, or a block whose lines do not look like
-/// YAML keys (a Markdown thematic break followed by prose, say), is not front matter: the whole
-/// text is the body. A malformed `tags` value reads as no tags and is left as it is until the
+/// Lenient: an opening `---` without a closing line, or a block that does not look like YAML (a
+/// Markdown divider), is not front matter: the whole text is the body and stays visible. The
+/// first line after the opening `---`, comments aside, must be a `key:` line; the block can also
+/// be empty. A malformed `tags` value reads as no tags and is left as it is until the
 /// tags are set.
 public enum FrontMatter {
     static let delimiter = "---"
@@ -24,12 +25,14 @@ public enum FrontMatter {
     /// when there is none) and the rest of the text.
     public static func split(_ markdown: String) -> (header: String, body: String) {
         guard markdown.hasPrefix(delimiter) else { return ("", markdown) }
-        let lines = markdown.split(separator: "\n", omittingEmptySubsequences: false)
+        let lines = splitLines(markdown)
         guard lines.count > 1, trimmed(lines[0]) == delimiter else { return ("", markdown) }
         for index in 1..<lines.count {
             let line = trimmed(lines[index])
             guard line == delimiter || line == "..." else { continue }
-            guard lines[1..<index].allSatisfy(isYAMLLine) else { return ("", markdown) }
+            let inner = lines[1..<index]
+            let startsWithKey = inner.first { !$0.hasPrefix("#") }.map(isKeyLine) ?? inner.isEmpty
+            guard startsWithKey, inner.allSatisfy(isYAMLLine) else { return ("", markdown) }
             // The header runs through this line and its newline, when there is one.
             let end = lines[index].endIndex
             let headerEnd = end < markdown.endIndex ? markdown.index(after: end) : end
@@ -74,7 +77,11 @@ public enum FrontMatter {
             lines.insert("\(tagsKey): [\(tags.map(quoteIfNeeded).joined(separator: ", "))]", at: insertAt)
         }
         guard lines.contains(where: { !$0.trimmingCharacters(in: .whitespaces).isEmpty }) else { return body }
-        return ([delimiter] + lines + [delimiter]).joined(separator: "\n") + "\n" + body
+        let newline = markdown.first(where: \.isNewline) == "\r\n" ? "\r\n" : "\n"
+        func text() -> String { ([delimiter] + lines + [delimiter, body]).joined(separator: newline) }
+        // Without the tags line, what is left can read as a divider and show up in the note.
+        if tags.isEmpty, split(text()).header.isEmpty { lines.insert("\(tagsKey): []", at: insertAt) }
+        return text()
     }
 
     /// Trimmed, without a leading `#`, empty ones dropped, duplicates (ignoring case) dropped,
@@ -92,15 +99,19 @@ public enum FrontMatter {
 
     // MARK: - Lines
 
+    /// Lines without their `\n` or `\r\n` (one `Character` in Swift, so both are listed).
+    private static func splitLines(_ text: String) -> [Substring] {
+        text.split(omittingEmptySubsequences: false) { $0 == "\n" || $0 == "\r\n" }
+    }
+
     private static func trimmed(_ line: Substring) -> String {
-        line.trimmingCharacters(in: .whitespaces.union(["\r"]))
+        line.trimmingCharacters(in: .whitespaces)
     }
 
     /// The lines between the delimiters, without `\r`.
     private static func innerLines(of header: String) -> [String] {
         guard !header.isEmpty else { return [] }
-        var lines = header.split(separator: "\n", omittingEmptySubsequences: false)
-            .map { $0.hasSuffix("\r") ? String($0.dropLast()) : String($0) }
+        var lines = splitLines(header).map(String.init)
         if lines.last == "" { lines.removeLast() }
         return Array(lines.dropFirst().dropLast())
     }
@@ -110,7 +121,11 @@ public enum FrontMatter {
         let text = trimmed(line)
         if text.isEmpty || text.hasPrefix("#") || text.hasPrefix("- ") || text == "-" { return true }
         if line.first == " " || line.first == "\t" { return true }
-        return line.wholeMatch(of: /[A-Za-z0-9_][A-Za-z0-9_ .\-]*:(\s.*)?\r?/) != nil
+        return isKeyLine(line)
+    }
+
+    private static func isKeyLine(_ line: Substring) -> Bool {
+        line.wholeMatch(of: /[A-Za-z0-9_][A-Za-z0-9_ .\-]*:(\s.*)?/) != nil
     }
 
     private static func isTagsKey(_ line: String) -> Bool {
@@ -124,33 +139,65 @@ public enum FrontMatter {
 
     private static func valueAfterColon(_ line: String) -> String {
         guard let colon = line.firstIndex(of: ":") else { return "" }
-        var value = String(line[line.index(after: colon)...])
+        let value = line[line.index(after: colon)...]
         // A trailing comment (` # …`) is not part of the value.
-        if let comment = value.range(of: " #") { value = String(value[..<comment.lowerBound]) }
+        var scanner = QuoteScanner()
+        var previous: Character = ":"
+        for index in value.indices {
+            let character = value[index]
+            if !scanner.isQuoted(character), character == "#", previous == " " {
+                return value[..<index].trimmingCharacters(in: .whitespaces)
+            }
+            previous = character
+        }
         return value.trimmingCharacters(in: .whitespaces)
     }
 
     /// Splits on commas outside quotes.
     private static func splitFlow(_ text: String) -> [String] {
-        var items: [String] = []
-        var current = ""
-        var quote: Character?
+        var items = [""]
+        var scanner = QuoteScanner()
         for character in text {
-            if let open = quote {
-                if character == open { quote = nil }
-                current.append(character)
-            } else if character == "\"" || character == "'" {
-                quote = character
-                current.append(character)
-            } else if character == "," {
-                items.append(current)
-                current = ""
+            if !scanner.isQuoted(character), character == "," {
+                items.append("")
             } else {
-                current.append(character)
+                items[items.count - 1].append(character)
             }
         }
-        items.append(current)
         return items
+    }
+
+    /// Follows the quotes of a flow list. A quote opens only at the start of an item (`don't` has
+    /// none), and `\"` inside double quotes does not close them.
+    private struct QuoteScanner {
+        private var open: Character?
+        private var escaped = false
+        private var atItemStart = true
+
+        /// Whether `character`, the next one, is a quote mark or inside quotes.
+        mutating func isQuoted(_ character: Character) -> Bool {
+            if let quote = open {
+                if escaped {
+                    escaped = false
+                } else if character == "\\", quote == "\"" {
+                    escaped = true
+                } else if character == quote {
+                    open = nil
+                }
+                return true
+            }
+            if atItemStart, character == "\"" || character == "'" {
+                open = character
+                atItemStart = false
+                return true
+            }
+            if character == "," || character == "[" {
+                atItemStart = true
+            } else if character != " ", character != "\t" {
+                atItemStart = false
+            }
+            return false
+        }
     }
 
     private static func unquote(_ item: String) -> String {

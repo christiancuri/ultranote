@@ -2,7 +2,11 @@
  * Interface language of the editor. The host pushes the locale through
  * `setAppearance({ locale })`; views subscribe with `onLocaleChange` and
  * re-render. No dependencies: two flat dictionaries with the same keys.
+ *
+ * Shortcuts are written with the macOS symbols; `t` spells them for Windows.
  */
+import { withPlatformKeys } from './platform'
+
 export type Locale = 'en' | 'pt-BR'
 
 export const LOCALES: readonly Locale[] = ['en', 'pt-BR']
@@ -273,7 +277,7 @@ export function onLocaleChange(listener: Listener): () => void {
 
 /** The message in `locale` (default: current), with `{name}` placeholders filled. Falls back to English, then the key. */
 export function t(key: MessageKey, params?: Record<string, string | number>, locale: Locale = current): string {
-  const template = DICTIONARIES[locale][key] ?? (en as Record<string, string>)[key] ?? key
+  const template = withPlatformKeys(DICTIONARIES[locale][key] ?? (en as Record<string, string>)[key] ?? key)
   if (!params) return template
   return template.replace(/\{(\w+)\}/g, (match, name: string) => (name in params ? String(params[name]) : match))
 }

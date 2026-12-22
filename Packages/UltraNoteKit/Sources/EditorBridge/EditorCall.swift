@@ -41,6 +41,15 @@ extension EditorCall {
     /// Current document through the Markdown adapter (`string`).
     public static let getMarkdown = EditorCall(function: "getMarkdown", returnsValue: true)
 
+    /// ``getMarkdown``, and from the same step on the page refuses every edit, until `setNote`,
+    /// ``releaseHold`` or 10 seconds: nothing typed after this read can be lost.
+    public static let getMarkdownAndHold = EditorCall(
+        function: "getMarkdown", argument: .object(["hold": .bool(true)]), returnsValue: true
+    )
+
+    /// Ends a hold without loading a note.
+    public static let releaseHold = EditorCall(function: "releaseHold", returnsValue: false)
+
     /// Plain text, blocks separated by a blank line (`string`).
     public static let getText = EditorCall(function: "getText", returnsValue: true)
 

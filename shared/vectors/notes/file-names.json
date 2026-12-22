@@ -1,0 +1,409 @@
+{
+  "about": "File names that follow a title, valid on macOS and Windows. Lengths count UTF-16 units.",
+  "base": [
+    {
+      "title": "Groceries",
+      "base": "Groceries"
+    },
+    {
+      "title": "a/b:c\\d",
+      "base": "a-b-c-d"
+    },
+    {
+      "title": "What?",
+      "base": "What-"
+    },
+    {
+      "title": "a*b<c>d\"e|f",
+      "base": "a-b-c-d-e-f"
+    },
+    {
+      "title": "  ..hidden  title ",
+      "base": "hidden title"
+    },
+    {
+      "title": "Trailing dots...",
+      "base": "Trailing dots"
+    },
+    {
+      "title": "Dots and spaces . . ",
+      "base": "Dots and spaces"
+    },
+    {
+      "title": ". . both . .",
+      "base": "both"
+    },
+    {
+      "title": "Version 1.2",
+      "base": "Version 1.2"
+    },
+    {
+      "title": "",
+      "base": "Untitled"
+    },
+    {
+      "title": " ... ",
+      "base": "Untitled"
+    },
+    {
+      "title": "?",
+      "base": "-"
+    },
+    {
+      "title": "tab\tand\nnewline\u2028x\u0000y\u007fz",
+      "base": "tab and newline x y z"
+    },
+    {
+      "title": "nbsp\u00a0\u3000wide",
+      "base": "nbsp wide"
+    },
+    {
+      "title": "zero\u200bwidth\u202espoof\ufeff",
+      "base": "zero width spoof"
+    },
+    {
+      "title": "A\u00e7\u00e3o \u00e9 \u00fatil",
+      "base": "A\u00e7\u00e3o \u00e9 \u00fatil"
+    },
+    {
+      "title": "Ac\u0327a\u0303o",
+      "base": "A\u00e7\u00e3o"
+    },
+    {
+      "title": "CON",
+      "base": "CON-"
+    },
+    {
+      "title": "con",
+      "base": "con-"
+    },
+    {
+      "title": "Nul",
+      "base": "Nul-"
+    },
+    {
+      "title": "prn",
+      "base": "prn-"
+    },
+    {
+      "title": "aux.txt",
+      "base": "aux-.txt"
+    },
+    {
+      "title": "AUX .a.b",
+      "base": "AUX- .a.b"
+    },
+    {
+      "title": "com1",
+      "base": "com1-"
+    },
+    {
+      "title": "LPT9.log",
+      "base": "LPT9-.log"
+    },
+    {
+      "title": "COM\u00b9",
+      "base": "COM\u00b9-"
+    },
+    {
+      "title": "lpt\u00b3.x",
+      "base": "lpt\u00b3-.x"
+    },
+    {
+      "title": "CONIN$",
+      "base": "CONIN$-"
+    },
+    {
+      "title": "CONOUT$",
+      "base": "CONOUT$-"
+    },
+    {
+      "title": ".CON.",
+      "base": "CON-"
+    },
+    {
+      "title": "CON?",
+      "base": "CON-"
+    },
+    {
+      "title": "COM0",
+      "base": "COM0"
+    },
+    {
+      "title": "COM10",
+      "base": "COM10"
+    },
+    {
+      "title": "CONTACT",
+      "base": "CONTACT"
+    },
+    {
+      "title": "CON 2",
+      "base": "CON 2"
+    },
+    {
+      "title": "Console",
+      "base": "Console"
+    },
+    {
+      "title": "my CON",
+      "base": "my CON"
+    },
+    {
+      "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "base": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx y",
+      "base": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.y",
+      "base": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "title": "\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57",
+      "base": "\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57\u5b57"
+    },
+    {
+      "title": "\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00",
+      "base": "\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00"
+    },
+    {
+      "title": "x\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00",
+      "base": "x\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00"
+    },
+    {
+      "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxq\u0303\u0301z",
+      "base": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxq\u0303\u0301z",
+      "base": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\ud83d\udc4d\ud83c\udffd",
+      "base": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\ud83d\udc4d\ud83c\udffd",
+      "base": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\ud83d\udc4d\ud83c\udffd"
+    },
+    {
+      "title": "\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303",
+      "base": "\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303\u0303"
+    },
+    {
+      "title": "con.xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "base": "con-.xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    }
+  ],
+  "baseForCurrent": [
+    {
+      "title": "Plan",
+      "current": "Note.md",
+      "base": "Plan"
+    },
+    {
+      "title": "Plan",
+      "current": "Note (conflict).md",
+      "base": "Plan (conflict)"
+    },
+    {
+      "title": "Plan?",
+      "current": "Note (Conflict) 2.md",
+      "base": "Plan- (conflict)"
+    },
+    {
+      "title": "nul",
+      "current": "x (conflict).md",
+      "base": "nul- (conflict)"
+    }
+  ],
+  "follows": [
+    {
+      "fileName": "A.md",
+      "base": "A",
+      "follows": true
+    },
+    {
+      "fileName": "a 3.md",
+      "base": "A",
+      "follows": true
+    },
+    {
+      "fileName": "A.MD",
+      "base": "a",
+      "follows": true
+    },
+    {
+      "fileName": "A 02.md",
+      "base": "A",
+      "follows": true
+    },
+    {
+      "fileName": "A 1.md",
+      "base": "A",
+      "follows": false
+    },
+    {
+      "fileName": "A 0.md",
+      "base": "A",
+      "follows": false
+    },
+    {
+      "fileName": "A +2.md",
+      "base": "A",
+      "follows": false
+    },
+    {
+      "fileName": "A -2.md",
+      "base": "A",
+      "follows": false
+    },
+    {
+      "fileName": "A \u0663.md",
+      "base": "A",
+      "follows": false
+    },
+    {
+      "fileName": "A 99999999999999999999.md",
+      "base": "A",
+      "follows": false
+    },
+    {
+      "fileName": "A .md",
+      "base": "A",
+      "follows": false
+    },
+    {
+      "fileName": "A b.md",
+      "base": "A",
+      "follows": false
+    },
+    {
+      "fileName": "A  2.md",
+      "base": "A",
+      "follows": false
+    },
+    {
+      "fileName": "B.md",
+      "base": "A",
+      "follows": false
+    },
+    {
+      "fileName": "A.txt",
+      "base": "A",
+      "follows": false
+    },
+    {
+      "fileName": "A",
+      "base": "A",
+      "follows": false
+    },
+    {
+      "fileName": "Ac\u0327a\u0303o.md",
+      "base": "A\u00e7\u00e3o",
+      "follows": true
+    },
+    {
+      "fileName": "A\u00c7\u00c3O 2.md",
+      "base": "A\u00e7\u00e3o",
+      "follows": true
+    },
+    {
+      "fileName": "What?.md",
+      "base": "What-",
+      "follows": false
+    },
+    {
+      "fileName": "Note (conflict) 2.md",
+      "base": "Note (conflict)",
+      "follows": true
+    }
+  ],
+  "unique": [
+    {
+      "base": "A",
+      "taken": [],
+      "fileName": "A.md"
+    },
+    {
+      "base": "A",
+      "taken": [
+        "a.md"
+      ],
+      "fileName": "A 2.md"
+    },
+    {
+      "base": "A",
+      "taken": [
+        "a.md",
+        "a 2.md"
+      ],
+      "fileName": "A 3.md"
+    },
+    {
+      "base": "A",
+      "taken": [
+        "a 2.md"
+      ],
+      "fileName": "A.md"
+    },
+    {
+      "base": "A\u00e7\u00e3o",
+      "taken": [
+        "ac\u0327a\u0303o.md"
+      ],
+      "fileName": "A\u00e7\u00e3o 2.md"
+    }
+  ],
+  "uniqueStem": [
+    {
+      "base": "A",
+      "taken": [],
+      "stem": "A"
+    },
+    {
+      "base": "A",
+      "taken": [
+        "a",
+        "a 2"
+      ],
+      "stem": "A 3"
+    },
+    {
+      "base": "\u00c9",
+      "taken": [
+        "e\u0301"
+      ],
+      "stem": "\u00c9 2"
+    }
+  ],
+  "paths": [
+    {
+      "path": "Plan.md",
+      "parent": "",
+      "name": "Plan.md",
+      "stem": "Plan"
+    },
+    {
+      "path": "Work/2026/Plan.MD",
+      "parent": "Work/2026",
+      "name": "Plan.MD",
+      "stem": "Work/2026/Plan"
+    },
+    {
+      "path": "Work",
+      "parent": "",
+      "name": "Work",
+      "stem": "Work"
+    },
+    {
+      "path": "a.md/b",
+      "parent": "a.md",
+      "name": "b",
+      "stem": "a.md/b"
+    }
+  ]
+}

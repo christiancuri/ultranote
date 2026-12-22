@@ -95,7 +95,8 @@ extension NoteStore {
         } else if let directory {
             try fileManager.moveItem(at: directory, to: folderURL(NotePath.join(destination, stem)))
         }
-        try? fileManager.removeItem(at: entry)
+        // An entry made by hand can hold more than was restored: then it stays.
+        if noteFile(in: entry) == nil, subfolder(in: entry) == nil { try? fileManager.removeItem(at: entry) }
         return restored
     }
 
@@ -120,17 +121,32 @@ extension NoteStore {
         }
     }
 
+    /// `<Unix seconds>-<random>`.
+    static func entryName(deletedAt date: Date, random: String) -> String {
+        "\(Int(date.timeIntervalSince1970))-\(random.lowercased())"
+    }
+
+    /// The deletion date in an entry's name, `nil` for a folder the app did not name.
+    static func deletionDate(ofEntry name: String) -> Date? {
+        guard let stamp = name.split(separator: "-", maxSplits: 1).first, let seconds = Int(stamp) else { return nil }
+        return Date(timeIntervalSince1970: TimeInterval(seconds))
+    }
+
+    /// The folder in the text of an `.origin` file.
+    static func originFolder(_ text: String) -> String {
+        text.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
     private func trashedNote(at entry: URL) -> TrashedNote? {
         let file = noteFile(in: entry)
         let directory = subfolder(in: entry)
         let name = entry.lastPathComponent
-        let stamp = name.split(separator: "-", maxSplits: 1).first.flatMap { TimeInterval(String($0)) }
         let created = (try? entry.resourceValues(forKeys: [.creationDateKey]).creationDate) ?? .distantPast
-        let deletedAt = stamp.map { Date(timeIntervalSince1970: $0) } ?? created
+        let deletedAt = Self.deletionDate(ofEntry: name) ?? created
         let childCount = directory.map(noteCount(in:)) ?? 0
         let origin = origin(of: entry)
         if let file, let data = try? Data(contentsOf: file) {
-            let note = Note(url: file, markdown: Self.text(of: data), modified: deletedAt)
+            let note = Note(url: file, markdown: NoteEncoding.text(of: data), modified: deletedAt)
             return TrashedNote(
                 id: name, fileName: file.lastPathComponent, title: note.title, snippet: note.snippet,
                 deletedAt: deletedAt, isFolder: false, childCount: childCount, originalFolder: origin
@@ -145,7 +161,7 @@ extension NoteStore {
 
     private func moveToTrash(_ items: [URL], from origin: String, now: Date) throws {
         let entry = trashFolder.appending(
-            path: "\(Int(now.timeIntervalSince1970))-\(UUID().uuidString.prefix(8).lowercased())",
+            path: Self.entryName(deletedAt: now, random: String(UUID().uuidString.prefix(8))),
             directoryHint: .isDirectory
         )
         try fileManager.createDirectory(at: entry, withIntermediateDirectories: true)
@@ -175,7 +191,7 @@ extension NoteStore {
 
     private func origin(of entry: URL) -> String {
         guard let data = try? Data(contentsOf: entry.appending(path: Self.originFileName)) else { return "" }
-        return Self.text(of: data).trimmingCharacters(in: .whitespacesAndNewlines)
+        return Self.originFolder(NoteEncoding.text(of: data))
     }
 
     /// Stops tracking the notes inside a folder that left the notes folder.

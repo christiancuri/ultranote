@@ -50,6 +50,29 @@ struct NoteTreeTests {
         #expect(NoteTreeNode.folderPath(inID: "A.md") == nil)
     }
 
+    @Test func aPathFollowsTheMovesAfterIt() {
+        var moves = NoteMoves()
+        moves.append(from: "Old.md", to: "Plan.md")
+        let since = moves.count
+        moves.append(from: "Plan.md", to: "Plan.md")
+        #expect(moves.count == since)
+        moves.append(from: "Plan.md", to: "Trip.md")
+        moves.append(from: "Trip.md", to: "Lisbon.md")
+        #expect(moves.current("Plan/Hotel.md", since: since) == "Lisbon/Hotel.md")
+        #expect(moves.current("Plan.md", since: since) == "Lisbon.md")
+        #expect(moves.current("Old.md", since: since) == "Old.md")
+        #expect(moves.current("Plan.md", since: moves.count) == "Plan.md")
+    }
+
+    @Test func theNeighbourOfAParentNoteIsNeverOneOfItsSubnotes() {
+        let notes = [note("A.md"), note("P/C.md"), note("P.md"), note("P/D.md"), note("B.md")]
+        #expect(NoteTree.neighbour(of: "P.md", in: notes) == "B.md")
+        #expect(NoteTree.neighbour(of: "P/C.md", in: notes) == "P.md")
+        #expect(NoteTree.neighbour(of: "B.md", in: notes) == "P/D.md")
+        #expect(NoteTree.neighbour(of: "P.md", in: [note("P.md"), note("P/C.md")]) == nil)
+        #expect(NoteTree.neighbour(of: "Gone.md", in: notes) == nil)
+    }
+
     @Test func moveUnderANoteThroughItsChildrenFolder() async throws {
         let folder = try TemporaryFolder()
         defer { folder.remove() }

@@ -5,6 +5,7 @@
 import { autoUpdate, computePosition, flip, offset, shift, size } from '@floating-ui/dom'
 
 import { t } from '../../i18n'
+import { PLATFORM } from '../../platform'
 import { slashDescription, slashTitle, type SlashItem } from './items'
 
 export class SlashMenuView {
@@ -40,8 +41,10 @@ export class SlashMenuView {
 
   /** Returns true when the key was handled. */
   onKeyDown(event: KeyboardEvent): boolean {
-    if (event.key === 'ArrowDown' || (event.key === 'n' && event.ctrlKey)) return this.move(1)
-    if (event.key === 'ArrowUp' || (event.key === 'p' && event.ctrlKey)) return this.move(-1)
+    // Ctrl+N and Ctrl+P move the cursor on macOS; on Windows they are app shortcuts.
+    const movesByLetter = event.ctrlKey && PLATFORM !== 'windows'
+    if (event.key === 'ArrowDown' || (event.key === 'n' && movesByLetter)) return this.move(1)
+    if (event.key === 'ArrowUp' || (event.key === 'p' && movesByLetter)) return this.move(-1)
     if (event.key === 'Enter' || event.key === 'Tab') {
       const item = this.items[this.selected]
       if (!item) return false

@@ -6,8 +6,10 @@
 import { Editor } from '@tiptap/core'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { CONTENT_CHANGED_DELAY_MS, createBridge, type Bridge, type Host, type OutgoingMessages } from './bridge'
+import { CONTENT_CHANGED_DELAY_MS, createBridge, encodeEnvelope, type Bridge, type Host, type OutgoingMessages } from './bridge'
 import { createExtensions, type EditorMode } from './editor/extensions'
+import { insertAnswer } from './ai/content'
+import { HOLD_LIMIT_MS } from './hold'
 
 type Sent = { [T in keyof OutgoingMessages]: { type: T; payload: OutgoingMessages[T] } }[keyof OutgoingMessages]
 
@@ -57,7 +59,7 @@ describe('edit mode', () => {
 
   it('installs window.ultranote with the contract functions', () => {
     expect(Object.keys(window.ultranote ?? {}).sort()).toEqual(
-      ['aiEvent', 'debugInfo', 'getMarkdown', 'setAIState', 'getText', 'insertImage', 'renderExport', 'runCommand', 'setAppearance', 'setNote'].sort(),
+      ['aiEvent', 'debugInfo', 'getMarkdown', 'releaseHold', 'setAIState', 'getText', 'insertImage', 'renderExport', 'runCommand', 'setAppearance', 'setNote'].sort(),
     )
   })
 
@@ -172,6 +174,100 @@ describe('edit mode', () => {
     expect(await bridge.api.insertImage({ path: '../etc/passwd' })).toBe(false)
     expect(await bridge.api.insertImage({ path: 'attachments/shot.png' })).toBe(true)
     expect(await bridge.api.getMarkdown()).toContain('![](attachments/shot.png)')
+  })
+
+  describe('hold', () => {
+    const read = () => bridge.api.getMarkdown()
+
+    beforeEach(async () => {
+      await bridge.api.setNote({ noteId: 'a', markdown: 'Text\n\n- [ ] task\n' })
+      editor.commands.insertContentAt(5, ' one')
+      expect(await bridge.api.getMarkdown({ hold: true })).toBe('Text one\n\n- [ ] task\n')
+    })
+
+    it('refuses edits from commands, undo, images and Ask AI, and keeps the selection', async () => {
+      editor.commands.setTextSelection(3)
+      editor.commands.insertContent('X')
+      expect(insertAnswer(editor, 'Answer', { from: 1, to: 3 }, 'replace')).toBe(false)
+      for (const name of ['undo', 'bold', 'divider', 'insertImage']) expect(await bridge.api.runCommand(name)).toBe(false)
+      expect(await bridge.api.insertImage({ path: 'attachments/a.png' })).toBe(false)
+      expect(await read()).toBe('Text one\n\n- [ ] task\n')
+      expect(editor.state.selection.from).toBe(3)
+      expect(editor.isEditable).toBe(true)
+    })
+
+    it('stops the DOM events that edit', () => {
+      const paragraph = editor.view.dom.querySelector('p')!
+      const send = (target: Element, event: string) =>
+        !target.dispatchEvent(new Event(event, { bubbles: true, cancelable: true }))
+      for (const event of ['beforeinput', 'paste', 'cut', 'drop']) expect(send(paragraph, event)).toBe(true)
+      const checkbox = editor.view.dom.querySelector<HTMLInputElement>('input[type=checkbox]')!
+      checkbox.click()
+      expect(checkbox.checked).toBe(false)
+      expect(send(paragraph, 'click')).toBe(false)
+      // Fields outside the note, such as the Ask AI box, are not edits.
+      const outside = document.body.appendChild(document.createElement('textarea'))
+      expect(send(outside, 'beforeinput')).toBe(false)
+    })
+
+    it('puts back text the browser typed anyway, as an IME does', async () => {
+      const text = editor.view.dom.querySelector('p')!.firstChild as Text
+      text.data = 'Text oneé'
+      await vi.advanceTimersByTimeAsync(50)
+      expect(editor.view.dom.querySelector('p')!.textContent).toBe('Text one')
+      expect(await read()).toBe('Text one\n\n- [ ] task\n')
+    })
+
+    it('still reports the edit that was waiting', () => {
+      vi.advanceTimersByTime(CONTENT_CHANGED_DELAY_MS)
+      expect(changes()).toEqual([
+        { type: 'contentChanged', payload: { noteId: 'a', revision: 1, markdown: 'Text one\n\n- [ ] task\n' } },
+      ])
+    })
+
+    it.each([
+      ['releaseHold', () => bridge.api.releaseHold()],
+      ['setNote', () => bridge.api.setNote({ noteId: 'b', markdown: 'Next\n' })],
+      ['the time limit', () => vi.advanceTimersByTime(HOLD_LIMIT_MS)],
+    ])('ends with %s', async (_name, end) => {
+      vi.advanceTimersByTime(HOLD_LIMIT_MS - 1)
+      editor.commands.insertContentAt(1, 'X')
+      expect(await read()).toBe('Text one\n\n- [ ] task\n')
+      await bridge.api.getMarkdown({ hold: true }) // Holds for the whole limit again.
+      vi.advanceTimersByTime(HOLD_LIMIT_MS - 1)
+      editor.commands.insertContentAt(1, 'X')
+      expect(await read()).not.toContain('X')
+      await end()
+      editor.commands.insertContentAt(1, 'X')
+      expect(await read()).toContain('X')
+    })
+
+    it('a plain read does not hold', async () => {
+      await bridge.api.releaseHold()
+      await read()
+      editor.commands.insertContentAt(1, 'X')
+      expect(await read()).toContain('X')
+    })
+  })
+
+  it('takes in text the browser typed right before a hold', async () => {
+    await bridge.api.setNote({ noteId: 'a', markdown: 'Text\n' })
+    const text = editor.view.dom.querySelector('p')!.firstChild as Text
+    text.data = 'Text!'
+    expect(await bridge.api.getMarkdown({ hold: true })).toBe('Text!\n')
+  })
+
+  it('half an emoji leaves the page as U+FFFD', async () => {
+    await bridge.api.setNote({ noteId: 'a', markdown: 'Text\n' })
+    type(' \ud83d')
+    expect(await bridge.api.getMarkdown()).toBe('Text \ufffd\n')
+    expect(await bridge.api.getText()).toBe('Text \ufffd')
+    vi.advanceTimersByTime(CONTENT_CHANGED_DELAY_MS)
+    expect(changes()).toEqual([{ type: 'contentChanged', payload: { noteId: 'a', revision: 1, markdown: 'Text \ufffd\n' } }])
+    type(' 😀')
+    expect(await bridge.api.getMarkdown()).toBe('Text \ufffd 😀\n')
+    const json = encodeEnvelope({ v: 1, type: 'log', payload: { level: 'info', message: 'a\udc00b' } })
+    expect(json).toBe('{"v":1,"type":"log","payload":{"level":"info","message":"a\ufffdb"}}')
   })
 
   it('renderExport refuses to run outside export mode', async () => {

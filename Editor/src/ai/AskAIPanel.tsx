@@ -21,6 +21,7 @@ import { createPortal } from 'react-dom'
 
 import type { Host } from '../bridge'
 import { t, type MessageKey } from '../i18n'
+import { hasPrimaryModifier } from '../platform'
 import { useLocale } from '../editor/useLocale'
 import { insertAnswer, noteMarkdown, renderAnswer, selectionMarkdown, type InsertMode } from './content'
 import { getAIRange, panelHost, setAIRange, type AIRange } from './highlight'
@@ -112,9 +113,10 @@ function Panel({ editor, host, store }: PanelProps & { store: AIStore }) {
     () => () => {
       if (runningRef.current && requestIdRef.current) void host.post('aiCancel', { requestId: requestIdRef.current })
       void host.post('aiReset', {})
-      setAIRange(editor, null)
+      // Opened again before this ran: the range is the new panel's.
+      if (!store.getSnapshot().open) setAIRange(editor, null)
     },
-    [editor, host],
+    [editor, host, store],
   )
 
   useEffect(() => {
@@ -170,7 +172,7 @@ function Panel({ editor, host, store }: PanelProps & { store: AIStore }) {
   }
 
   const onInputKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.key === 'Enter' && !event.shiftKey && !event.metaKey && !event.nativeEvent.isComposing) {
+    if (event.key === 'Enter' && !event.shiftKey && !hasPrimaryModifier(event) && !event.nativeEvent.isComposing) {
       event.preventDefault()
       submit()
     }
@@ -184,7 +186,7 @@ function Panel({ editor, host, store }: PanelProps & { store: AIStore }) {
       if (panelRef.current) cycleFocus(panelRef.current, event.shiftKey)
       return
     }
-    if (event.key === 'Enter' && event.metaKey) {
+    if (event.key === 'Enter' && hasPrimaryModifier(event)) {
       event.preventDefault()
       if (hasAnswer) apply(hasSelection ? 'replace' : 'below')
       return

@@ -3,6 +3,20 @@
 All notable changes to UltraNote. Each `## <version>` section is used as the
 GitHub Release notes and the in-app (Sparkle) update notes.
 
+## 0.3.1
+
+This update fixes cases where recent typing could be lost. Updating is recommended.
+
+- **Fixed:** text typed at the very moment you switch notes, create one, or delete one is no longer lost or added to the wrong note.
+- **Fixed:** if the open note cannot be saved, quitting now warns you first, and changing the notes folder keeps you where you are.
+- **Fixed:** deleting a note keeps its last changes in the Trash.
+- **Fixed:** changing a parent note's title and right away opening, moving, tagging or deleting one of its subnotes no longer fails.
+- **Fixed:** clicking a note that another app has just deleted no longer leaves you typing in a note that is not saved.
+- **Fixed:** half an emoji in pasted text no longer stops a note from saving.
+- **Ask AI:** a follow-up includes the note again after the conversation expired or you switched between Claude Code and Codex, and the panel opens normally after switching notes.
+- **Better with files from other systems:** UTF-16 and Windows-1252 notes read correctly, tags work in files with Windows line endings, and a note that starts with a divider shows all its text.
+- **File names that work everywhere:** new and renamed notes avoid characters Windows does not allow (`What?` becomes `What-.md`). Existing files keep their names until you change the title.
+
 ## 0.3.0
 
 - **Folders.** Right-click the sidebar to create folders, and drag notes into them or use **Move to**. They are real folders inside your notes folder, so Finder and other apps see the same structure.

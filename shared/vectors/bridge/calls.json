@@ -1,0 +1,24 @@
+{
+  "about": "Calls from the app to the page: `with` is what the host passes, `argument` is what the page's function receives (absent: no argument).",
+  "cases": [
+    { "function": "setNote", "with": { "noteId": "n1", "markdown": "# Olá </script> \u2028" }, "argument": { "noteId": "n1", "markdown": "# Olá </script> \u2028" }, "returnsValue": false },
+    { "function": "getMarkdown", "returnsValue": true },
+    { "function": "getMarkdown", "with": { "hold": true }, "argument": { "hold": true }, "returnsValue": true },
+    { "function": "releaseHold", "returnsValue": false },
+    { "function": "getText", "returnsValue": true },
+    { "function": "debugInfo", "returnsValue": true },
+    { "function": "runCommand", "with": { "name": "bold" }, "argument": "bold", "returnsValue": true },
+    { "function": "runCommand", "with": { "name": "askAI" }, "argument": "askAI", "returnsValue": true },
+    { "function": "setAppearance", "with": { "theme": "system" }, "argument": { "theme": "system" }, "returnsValue": false },
+    { "function": "setAppearance", "with": { "theme": "dark", "accent": "#0a84ff", "fontSize": 15, "locale": "pt-BR" }, "argument": { "theme": "dark", "accent": "#0a84ff", "fontSize": 15, "locale": "pt-BR" }, "returnsValue": false },
+    { "function": "renderExport", "with": { "markdown": "text" }, "argument": { "markdown": "text" }, "returnsValue": false },
+    { "function": "insertImage", "with": { "path": "attachments/a b.png" }, "argument": { "path": "attachments/a b.png" }, "returnsValue": true },
+    { "function": "insertImage", "with": { "path": "attachments/a.png", "x": 10.5, "y": 20 }, "argument": { "path": "attachments/a.png", "x": 10.5, "y": 20 }, "returnsValue": true },
+    { "function": "aiEvent", "with": { "requestId": "r1", "type": "thinking" }, "argument": { "requestId": "r1", "type": "thinking" }, "returnsValue": false },
+    { "function": "aiEvent", "with": { "requestId": "r1", "type": "delta", "text": "He" }, "argument": { "requestId": "r1", "type": "delta", "text": "He" }, "returnsValue": false },
+    { "function": "aiEvent", "with": { "requestId": "r1", "type": "completed", "text": "Hello" }, "argument": { "requestId": "r1", "type": "completed", "text": "Hello" }, "returnsValue": false },
+    { "function": "aiEvent", "with": { "requestId": "r1", "type": "cancelled", "text": "" }, "argument": { "requestId": "r1", "type": "cancelled", "text": "" }, "returnsValue": false },
+    { "function": "aiEvent", "with": { "requestId": "r1", "type": "failed", "error": { "code": "notInstalled", "message": "Not installed", "canOpenSettings": true } }, "argument": { "requestId": "r1", "type": "failed", "error": { "code": "notInstalled", "message": "Not installed", "canOpenSettings": true } }, "returnsValue": false },
+    { "function": "setAIState", "with": { "enabled": false, "providerName": "Codex" }, "argument": { "enabled": false, "providerName": "Codex" }, "returnsValue": false }
+  ]
+}

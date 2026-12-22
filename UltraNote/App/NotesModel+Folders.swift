@@ -1,8 +1,8 @@
 import Foundation
 import NotesCore
 
-/// Folders, parent notes, moves and tags. Every operation runs on the queue; one that moves
-/// the open note (or a folder holding it) closes it first and reopens it at its new path.
+/// Folders, parent notes, moves and tags. Every operation runs on the queue, on the paths its
+/// items have by then (``moves``).
 extension NotesModel {
     // MARK: - Folders
 
@@ -13,8 +13,9 @@ extension NotesModel {
         guard !name.isEmpty else { return }
         query = ""
         tagFilter = nil
+        let since = moves.count
         enqueue {
-            let path = try await store.createFolder(named: name, in: parent)
+            let path = try await store.createFolder(named: name, in: self.moves.current(parent, since: since))
             try await self.reloadList()
             self.expandAncestors(of: path)
             self.selectedFolder = path
@@ -24,32 +25,30 @@ extension NotesModel {
     func renameFolder(_ path: String, to name: String) {
         let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty else { return }
-        relocate(path) { try await $0.renameFolder(path, to: name) }
+        relocate(path) { try await $0.renameFolder($1(path), to: name) }
     }
 
     func moveFolder(_ path: String, into destination: String) {
-        relocate(path) { try await $0.moveFolder(path, into: destination) }
+        relocate(path) { try await $0.moveFolder($1(path), into: $1(destination)) }
     }
 
     func moveNote(_ id: String, toFolder folder: String) {
-        relocate(id) { try await $0.moveNote(id, toFolder: folder).id }
+        relocate(id) { try await $0.moveNote($1(id), toFolder: $1(folder)).id }
     }
 
     /// Moves a note or folder (a sidebar row id) under a note: into its children folder,
     /// which is created when needed.
     func move(_ item: String, underNote noteID: String) {
-        guard let store else { return }
         let itemPath = NoteTreeNode.folderPath(inID: item) ?? item
         // A note never goes under itself or one of its own children.
         guard !NotePath.isSameOrInside(NotePath.stem(of: noteID), NotePath.stem(of: itemPath)) else { return }
-        relocate(itemPath) { _ in
-            let children = try await store.childrenFolder(of: noteID)
-            if NoteTreeNode.folderPath(inID: item) != nil {
-                return try await store.moveFolder(itemPath, into: children)
-            }
-            return try await store.moveNote(itemPath, toFolder: children).id
-        } then: {
-            self.expanded.insert(noteID)
+        relocate(itemPath) { store, current in
+            let children = try await store.childrenFolder(of: current(noteID))
+            let new = NoteTreeNode.folderPath(inID: item) != nil
+                ? try await store.moveFolder(current(itemPath), into: children)
+                : try await store.moveNote(current(itemPath), toFolder: children).id
+            self.expanded.insert(current(noteID))
+            return new
         }
     }
 
@@ -81,12 +80,13 @@ extension NotesModel {
         guard let store else { return }
         query = ""
         tagFilter = nil
-        enqueue {
-            try await self.flushOpenNote()
-            // The open note may be the parent: its id does not change.
-            let note = try await store.createChild(of: noteID)
+        let since = moves.count
+        enqueue(holdingEdits: true) {
+            try await self.flushOpenNote(hold: true)
+            let parent = self.moves.current(noteID, since: since)
+            let note = try await store.createChild(of: parent)
             try await self.reloadList()
-            self.expanded.insert(noteID)
+            self.expanded.insert(parent)
             self.selectedFolder = nil
             try await self.open(note.id)
             await self.editor.focus()
@@ -99,23 +99,11 @@ extension NotesModel {
         pendingFolderDeletion = path
     }
 
-    /// Moves the folder waiting in ``pendingFolderDeletion`` (with everything in it) to the
-    /// Trash. When the open note was inside, the next note opens, or the editor clears.
+    /// Moves the folder waiting in ``pendingFolderDeletion`` (with everything in it) to the Trash.
     func confirmFolderDeletion() {
-        guard let path = pendingFolderDeletion, let store else { return }
+        guard let path = pendingFolderDeletion else { return }
         pendingFolderDeletion = nil
-        enqueue {
-            try await self.flushOpenNote()
-            let wasOpen = self.session.map { NotePath.isSameOrInside(NotePath.stem(of: $0.noteID), path) } ?? false
-            if wasOpen { await self.closeSession() }
-            try await store.trashFolder(path)
-            if let selected = self.selectedFolder, NotePath.isSameOrInside(selected, path) { self.selectedFolder = nil }
-            try await self.reloadList()
-            await self.reloadTrash()
-            if wasOpen || self.selectedID == nil {
-                if let next = self.notes.first?.id { try await self.open(next) } else { await self.clearSelection() }
-            }
-        }
+        trash(path, since: moves.count) { try await $0.trashFolder($1) }
     }
 
     // MARK: - Tags
@@ -123,9 +111,10 @@ extension NotesModel {
     /// Replaces a note's tags (front matter only; the editor's text is untouched).
     func setTags(_ tags: [String], for id: String) {
         guard let store else { return }
+        let since = moves.count
         enqueue {
             try await self.flushOpenNote()
-            _ = try await store.setTags(Self.cleanTags(tags), for: id)
+            _ = try await store.setTags(Self.cleanTags(tags), for: self.moves.current(id, since: since))
             try await self.reloadList()
         }
     }
@@ -155,40 +144,27 @@ extension NotesModel {
         }
     }
 
-    /// Runs a move of the note or folder at `old` (returning its new path), keeping the open
-    /// note, the selected folder and the expanded rows on the moved items.
+    /// Runs a move of the note or folder at `item`, which returns its new path. `operation` gets
+    /// the store and a function giving where a path is now. The open note stays in the editor.
     private func relocate(
-        _ old: String,
-        _ operation: @escaping @MainActor (NoteStore) async throws -> String,
-        then completion: @escaping @MainActor () -> Void = {}
+        _ item: String,
+        _ operation: @escaping @MainActor (NoteStore, @MainActor (String) -> String) async throws -> String
     ) {
         guard let store else { return }
+        let since = moves.count
         enqueue {
             try await self.flushOpenNote()
-            let openID = self.session?.noteID
-            let affected = openID.map { NotePath.isSameOrInside(NotePath.stem(of: $0), NotePath.stem(of: old)) } ?? false
-            if affected { await self.closeSession() }
+            let old = self.moves.current(item, since: since)
             let new: String
             do {
-                new = try await operation(store)
+                new = try await operation(store) { self.moves.current($0, since: since) }
             } catch {
                 try await self.reloadList()
-                if affected, let openID { try? await self.open(openID) }
                 throw error
             }
-            self.expanded = Set(self.expanded.map { Self.remapRowID($0, from: old, to: new) })
-            self.selectedFolder = self.selectedFolder.map { NoteTree.remap($0, from: old, to: new) }
-            completion()
+            self.followMove(from: old, to: new)
             try await self.reloadList()
             self.expandAncestors(of: new)
-            if affected, let openID {
-                try await self.open(NoteTree.remap(openID, from: old, to: new))
-            }
         }
-    }
-
-    private static func remapRowID(_ id: String, from old: String, to new: String) -> String {
-        guard let folder = NoteTreeNode.folderPath(inID: id) else { return NoteTree.remap(id, from: old, to: new) }
-        return NoteTreeNode.folderID(NoteTree.remap(folder, from: old, to: new))
     }
 }

@@ -57,7 +57,8 @@ export type InsertMode = 'replace' | 'below'
  *   the range with blocks.
  * - `below`: after the block holding `range.to`. An empty top-level paragraph
  *   (the line `/Ask AI` was typed on) is replaced instead.
- * Returns false when there is nothing to insert or the content does not fit.
+ * Returns false when there is nothing to insert, the content does not fit, or the editor
+ * refuses edits right now (see ../hold.ts).
  */
 export function insertAnswer(editor: Editor, markdown: string, range: AIRange, mode: InsertMode): boolean {
   const { state } = editor
@@ -97,7 +98,7 @@ export function insertAnswer(editor: Editor, markdown: string, range: AIRange, m
   if (!tr.docChanged) return false
   tr.setSelection(TextSelection.near(tr.doc.resolve(Math.min(end, tr.doc.content.size)), -1))
   editor.view.dispatch(tr.scrollIntoView())
-  return true
+  return editor.state.doc !== state.doc
 }
 
 const SAFE_LINK = /^(https?:|mailto:)/i

@@ -1,0 +1,32 @@
+{
+  "about": "`navigations`: what the web view does with a navigation (`link`: the user activated a link); app://editor stands for the page's origin on each system. `openLink`: whether the URL of an openLink message may be opened outside.",
+  "navigations": [
+    { "url": "app://editor/index.html", "link": false, "decision": "allow" },
+    { "url": "app://editor/index.html?mode=export", "link": true, "decision": "allow" },
+    { "url": "APP://Editor/x", "link": false, "decision": "allow" },
+    { "url": "https://example.com/page", "link": true, "decision": "openExternally" },
+    { "url": "http://example.com", "link": true, "decision": "openExternally" },
+    { "url": "HTTPS://EXAMPLE.COM", "link": true, "decision": "openExternally" },
+    { "url": "mailto:someone@example.com", "link": true, "decision": "openExternally" },
+    { "url": "https://example.com/page", "link": false, "decision": "cancel" },
+    { "url": "file:///etc/passwd", "link": true, "decision": "cancel" },
+    { "url": "javascript:alert(1)", "link": true, "decision": "cancel" },
+    { "url": "x-apple.systempreferences:com.apple.preference", "link": true, "decision": "cancel" },
+    { "url": "ms-settings:privacy", "link": true, "decision": "cancel" },
+    { "url": "app://other/index.html", "link": true, "decision": "cancel" },
+    { "url": "about:blank", "link": false, "decision": "cancel" },
+    { "url": "data:text/html,hi", "link": true, "decision": "cancel" },
+    { "url": null, "link": true, "decision": "cancel" }
+  ],
+  "openLink": [
+    { "url": " https://example.com/a ", "opens": true },
+    { "url": "http://example.com/a?b=c#d", "opens": true },
+    { "url": "mailto:a@example.com", "opens": true },
+    { "url": "file:///etc/passwd", "opens": false },
+    { "url": "app://editor/index.html", "opens": false },
+    { "url": "javascript:alert(1)", "opens": false },
+    { "url": "ms-settings:privacy", "opens": false },
+    { "url": "example.com/no-scheme", "opens": false },
+    { "url": "", "opens": false }
+  ]
+}

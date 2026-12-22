@@ -61,6 +61,29 @@ struct EditorControllerWebViewTests {
         #expect(theme as? String == #"{"fontSize":15,"theme":"dark"}"# || theme as? String == #"{"theme":"dark","fontSize":15}"#)
     }
 
+    @Test("holds edits from a read until setNote or releaseHold")
+    func holdsEdits() async throws {
+        let bundle = try StubEditorBundle()
+        defer { bundle.remove() }
+        let editor = makeEditor(bundle)
+        editor.load()
+        try await editor.waitUntilReady()
+        func isHeld() async throws -> Bool? {
+            try await editor.webView.callAsyncJavaScript("return await window.ultranote.isHeld();", contentWorld: .page) as? Bool
+        }
+
+        try await editor.setNote(noteId: "n1", markdown: "Text")
+        #expect(try await editor.getMarkdown() == "Text")
+        #expect(try await isHeld() == false)
+        #expect(try await editor.getMarkdown(hold: true) == "Text")
+        #expect(try await isHeld() == true)
+        await editor.releaseHold()
+        #expect(try await isHeld() == false)
+        _ = try await editor.getMarkdown(hold: true)
+        try await editor.setNote(noteId: "n2", markdown: "Next")
+        #expect(try await isHeld() == false)
+    }
+
     @Test("delivers contentChanged, openLink and log, and filters what may be opened")
     func deliversMessages() async throws {
         let bundle = try StubEditorBundle()

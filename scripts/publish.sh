@@ -130,7 +130,7 @@ insert_item() {
 }
 
 # fetch_appcast <out>: appcast.xml of the latest release; an empty feed when the
-# repo has no release yet or the latest release carries no appcast.
+# repo has no release yet, an error when the latest release carries no appcast.
 fetch_appcast() {
   local tmp latest
   tmp="$(mktemp -d)"
@@ -138,9 +138,13 @@ fetch_appcast() {
   if [[ -n "$latest" ]] && gh release download "$latest" --repo "$GH_REPO" --pattern appcast.xml --dir "$tmp" >/dev/null 2>&1; then
     mv "$tmp/appcast.xml" "$1"
     echo "appcast: extending the feed from release $latest"
+  elif [[ -n "$latest" ]]; then
+    # A fresh feed here would drop every older version and hide that "latest" is wrong (for
+    # example a Windows release published without --latest=false).
+    die "the latest release ($latest) has no readable appcast.xml: fix which release is marked latest"
   else
     empty_appcast >"$1"
-    echo "appcast: no appcast.xml on a latest release; starting a fresh feed"
+    echo "appcast: no release yet; starting a fresh feed"
   fi
   rm -rf "$tmp"
 }

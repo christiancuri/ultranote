@@ -21,6 +21,7 @@ import type { EditorMode } from './editor/extensions'
 import { createCommands } from './editor/commands'
 import { attachmentPath, insertImageAt } from './editor/images'
 import { whenRenderSettled } from './export'
+import { createEditHold } from './hold'
 import { parseMarkdown, serializeMarkdown } from './markdown'
 import { plainText } from './plainText'
 
@@ -88,6 +89,14 @@ function parseReply(reply: unknown): unknown {
 /** Dispatched on `window` for every message posted without a native host. */
 export const STANDALONE_POST_EVENT = 'ultranote:post'
 
+/**
+ * An envelope as JSON. Half an emoji (an unpaired surrogate) becomes U+FFFD: the
+ * host's decoder refuses a message that holds one.
+ */
+export function encodeEnvelope(envelope: Envelope): string {
+  return JSON.stringify(envelope, (_key, value: unknown) => (typeof value === 'string' ? value.toWellFormed() : value))
+}
+
 /** The WebKit message handler when running inside the app, the console otherwise. */
 export function defaultHost(): Host {
   const handler = typeof window === 'undefined' ? undefined : window.webkit?.messageHandlers?.ultranote
@@ -96,7 +105,7 @@ export function defaultHost(): Host {
       native: true,
       async post(type, payload) {
         const envelope: Envelope = { v: BRIDGE_VERSION, type, payload }
-        return parseReply(await handler.postMessage(JSON.stringify(envelope)))
+        return parseReply(await handler.postMessage(encodeEnvelope(envelope)))
       },
     }
   }
@@ -123,8 +132,16 @@ export interface DebugInfo {
 }
 
 export interface UltraNoteAPI {
+  /** Loads a note. Ends a hold. */
   setNote(args: { noteId: string; markdown: string }): Promise<void>
-  getMarkdown(): Promise<string>
+  /**
+   * The note as Markdown. With `hold`, the page refuses every edit from the same
+   * step on, until `setNote`, `releaseHold` or 10 s: nothing typed after the
+   * host's last read can get lost or land in the wrong note.
+   */
+  getMarkdown(args?: { hold?: boolean }): Promise<string>
+  /** Ends a hold without loading a note. */
+  releaseHold(): Promise<void>
   getText(): Promise<string>
   runCommand(name: string): Promise<boolean>
   setAppearance(appearance: Appearance): Promise<void>
@@ -175,7 +192,10 @@ export function createBridge({ editor, mode, host = defaultHost(), installGlobal
     })
   }
 
-  const currentMarkdown = (): string => serializeMarkdown(editor.getJSON())
+  const hold = createEditHold(editor)
+
+  // Well-formed: half an emoji could not be encoded on its way to the host or the file.
+  const currentMarkdown = (): string => serializeMarkdown(editor.getJSON()).toWellFormed()
 
   const cancelPending = (): void => {
     if (timer !== null) clearTimeout(timer)
@@ -226,22 +246,31 @@ export function createBridge({ editor, mode, host = defaultHost(), installGlobal
       // Whatever was waiting belongs to the previous note; the host flushes
       // with getMarkdown() before switching, as the contract says.
       cancelPending()
+      // The Ask AI panel was about the previous note. Left open, it would clear the range of the next one opened.
+      aiStore(editor).close()
       loadDocument(markdown)
+      hold.end()
       noteId = id
       lastMarkdown = currentMarkdown()
       ;(document.scrollingElement ?? document.documentElement).scrollTop = 0
     },
 
-    async getMarkdown() {
+    async getMarkdown(args) {
+      // An edit still waiting for its contentChanged is reported as usual: the document does not change.
+      if (args?.hold === true) hold.start()
       return currentMarkdown()
     },
 
+    async releaseHold() {
+      hold.end()
+    },
+
     async getText() {
-      return plainText(editor.getJSON())
+      return plainText(editor.getJSON()).toWellFormed()
     },
 
     async runCommand(name) {
-      if (mode !== 'edit') return false
+      if (mode !== 'edit' || hold.held) return false
       const command = Object.hasOwn(commands, name) ? commands[name] : undefined
       return command ? command() : false
     },
@@ -257,7 +286,7 @@ export function createBridge({ editor, mode, host = defaultHost(), installGlobal
     },
 
     async insertImage({ path, x, y }) {
-      if (mode !== 'edit' || !editor.isEditable) return false
+      if (mode !== 'edit' || !editor.isEditable || hold.held) return false
       const safe = attachmentPath({ path })
       if (!safe) return false
       const at =
@@ -304,6 +333,7 @@ export function createBridge({ editor, mode, host = defaultHost(), installGlobal
     flush,
     destroy() {
       cancelPending()
+      hold.destroy()
       editor.off('update', onUpdate)
       editor.view.dom.removeEventListener('click', onClick)
       window.removeEventListener('error', onError)

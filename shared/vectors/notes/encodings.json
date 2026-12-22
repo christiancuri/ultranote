@@ -1,0 +1,82 @@
+{
+  "about": "Note files as text: `bytes` read as `text`; `edited` is what a save of `edit` over them writes. Bytes are hexadecimal.",
+  "cases": [
+    {
+      "name": "UTF-8",
+      "bytes": "23 20 4F 6C C3 A1 20 F0 9F 98 80 0D 0A",
+      "text": "# Ol\u00e1 \ud83d\ude00\r\n",
+      "edit": "# Ol\u00e1 \ud83d\ude00!\n",
+      "edited": "23 20 4F 6C C3 A1 20 F0 9F 98 80 21 0A"
+    },
+    {
+      "name": "UTF-8 with a mark",
+      "bytes": "EF BB BF 23 20 4F 6C C3 A1 20 F0 9F 98 80 0D 0A",
+      "text": "# Ol\u00e1 \ud83d\ude00\r\n",
+      "edit": "# Ol\u00e1 \ud83d\ude00!\n",
+      "edited": "EF BB BF 23 20 4F 6C C3 A1 20 F0 9F 98 80 21 0A"
+    },
+    {
+      "name": "UTF-16 little endian",
+      "bytes": "FF FE 23 00 20 00 4F 00 6C 00 E1 00 20 00 3D D8 00 DE 0D 00 0A 00",
+      "text": "# Ol\u00e1 \ud83d\ude00\r\n",
+      "edit": "# Ol\u00e1 \ud83d\ude00!\n",
+      "edited": "FF FE 23 00 20 00 4F 00 6C 00 E1 00 20 00 3D D8 00 DE 21 00 0A 00"
+    },
+    {
+      "name": "UTF-16 big endian",
+      "bytes": "FE FF 00 23 00 20 00 4F 00 6C 00 E1 00 20 D8 3D DE 00 00 0D 00 0A",
+      "text": "# Ol\u00e1 \ud83d\ude00\r\n",
+      "edit": "# Ol\u00e1 \ud83d\ude00!\n",
+      "edited": "FE FF 00 23 00 20 00 4F 00 6C 00 E1 00 20 D8 3D DE 00 00 21 00 0A"
+    },
+    {
+      "name": "UTF-16 mark alone",
+      "bytes": "FF FE",
+      "text": "",
+      "edit": "a",
+      "edited": "FF FE 61 00"
+    },
+    {
+      "name": "UTF-16 with an unpaired surrogate",
+      "bytes": "FF FE 61 00 3D D8 62 00",
+      "text": "a\ufffdb",
+      "edit": "a",
+      "edited": "FF FE 61 00"
+    },
+    {
+      "name": "UTF-16 with an odd last byte",
+      "bytes": "FE FF 00 61 00",
+      "text": "a\ufffd",
+      "edit": "a",
+      "edited": "FE FF 00 61"
+    },
+    {
+      "name": "Windows-1252, every byte from 80 to FF",
+      "bytes": "78 80 81 82 83 84 85 86 87 88 89 8A 8B 8C 8D 8E 8F 90 91 92 93 94 95 96 97 98 99 9A 9B 9C 9D 9E 9F A0 A1 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF B0 B1 B2 B3 B4 B5 B6 B7 B8 B9 BA BB BC BD BE BF C0 C1 C2 C3 C4 C5 C6 C7 C8 C9 CA CB CC CD CE CF D0 D1 D2 D3 D4 D5 D6 D7 D8 D9 DA DB DC DD DE DF E0 E1 E2 E3 E4 E5 E6 E7 E8 E9 EA EB EC ED EE EF F0 F1 F2 F3 F4 F5 F6 F7 F8 F9 FA FB FC FD FE FF",
+      "text": "x\u20ac\u0081\u201a\u0192\u201e\u2026\u2020\u2021\u02c6\u2030\u0160\u2039\u0152\u008d\u017d\u008f\u0090\u2018\u2019\u201c\u201d\u2022\u2013\u2014\u02dc\u2122\u0161\u203a\u0153\u009d\u017e\u0178\u00a0\u00a1\u00a2\u00a3\u00a4\u00a5\u00a6\u00a7\u00a8\u00a9\u00aa\u00ab\u00ac\u00ad\u00ae\u00af\u00b0\u00b1\u00b2\u00b3\u00b4\u00b5\u00b6\u00b7\u00b8\u00b9\u00ba\u00bb\u00bc\u00bd\u00be\u00bf\u00c0\u00c1\u00c2\u00c3\u00c4\u00c5\u00c6\u00c7\u00c8\u00c9\u00ca\u00cb\u00cc\u00cd\u00ce\u00cf\u00d0\u00d1\u00d2\u00d3\u00d4\u00d5\u00d6\u00d7\u00d8\u00d9\u00da\u00db\u00dc\u00dd\u00de\u00df\u00e0\u00e1\u00e2\u00e3\u00e4\u00e5\u00e6\u00e7\u00e8\u00e9\u00ea\u00eb\u00ec\u00ed\u00ee\u00ef\u00f0\u00f1\u00f2\u00f3\u00f4\u00f5\u00f6\u00f7\u00f8\u00f9\u00fa\u00fb\u00fc\u00fd\u00fe\u00ff",
+      "edit": "\u00e9\u20ac",
+      "edited": "C3 A9 E2 82 AC"
+    },
+    {
+      "name": "Windows-1252 quotes",
+      "bytes": "93 63 61 66 E9 94 20 96 20 80 20 35",
+      "text": "\u201ccaf\u00e9\u201d \u2013 \u20ac 5",
+      "edit": "\u201cb\u201d",
+      "edited": "E2 80 9C 62 E2 80 9D"
+    },
+    {
+      "name": "UTF-16 without a mark is not detected",
+      "bytes": "61 00 62 00",
+      "text": "a\u0000b\u0000",
+      "edit": "a",
+      "edited": "61"
+    },
+    {
+      "name": "empty",
+      "bytes": "",
+      "text": "",
+      "edit": "a",
+      "edited": "61"
+    }
+  ]
+}

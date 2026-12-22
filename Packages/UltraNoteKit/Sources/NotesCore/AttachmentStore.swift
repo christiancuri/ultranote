@@ -88,7 +88,7 @@ public struct AttachmentStore: Sendable {
         let cleaned = stem.unicodeScalars.map { forbidden.contains($0) ? "-" : String($0) }.joined()
             .trimmingCharacters(in: CharacterSet.whitespaces.union(CharacterSet(charactersIn: ".-")))
             .replacingOccurrences(of: " ", with: "-")
-        let safeStem = cleaned.isEmpty ? "image" : String(cleaned.prefix(80))
+        let safeStem = cleaned.isEmpty ? "image" : NoteFileName.avoidingReservedName(String(cleaned.prefix(80)))
         return "\(safeStem).\(ext)"
     }
 

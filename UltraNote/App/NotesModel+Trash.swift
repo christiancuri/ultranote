@@ -18,6 +18,7 @@ extension NotesModel {
     /// Puts a note back and opens it, or a folder back and selects it.
     func restore(_ trashed: TrashedNote) {
         guard let store else { return }
+        let since = moves.count
         enqueue {
             let before = Set(self.folders)
             let note = try await store.restore(trashed.id)
@@ -25,7 +26,7 @@ extension NotesModel {
             try await self.flushOpenNote()
             try await self.reloadList()
             if let note {
-                try await self.open(note.id)
+                try await self.open(self.moves.current(note.id, since: since))
             } else if let path = self.folders.filter({ !before.contains($0) }).min(by: { $0.count < $1.count }) {
                 // The restored folder: the outermost one that was not there before.
                 self.expandAncestors(of: path)

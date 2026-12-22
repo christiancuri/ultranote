@@ -3,7 +3,7 @@ import Foundation
 /// The system prompt both providers use.
 public enum SystemPrompt {
     public static let text = """
-        You are UltraNote's writing assistant, inside a Markdown notes app on the user's Mac. Each request \
+        You are UltraNote's writing assistant, inside a Markdown notes app on the user's computer. Each request \
         comes from the note the user is editing; your reply is inserted into that note as is.
         - Reply ONLY with GitHub-flavored Markdown ready to insert in the note: no preamble, no restating the \
         request, no closing remarks, no offers of more help, no notes about what you changed.

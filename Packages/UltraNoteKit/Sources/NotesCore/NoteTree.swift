@@ -85,7 +85,34 @@ public enum NoteTree {
         return id
     }
 
+    /// The note that takes the place of the note at `id` (and its subnotes) in the flat list: the
+    /// next one, else the last.
+    public static func neighbour(of id: String, in notes: [Note]) -> String? {
+        func isRemoved(_ note: Note) -> Bool { NotePath.isSameOrInside(NotePath.stem(of: note.id), NotePath.stem(of: id)) }
+        guard let index = notes.firstIndex(where: isRemoved) else { return nil }
+        return (notes[index...].first { !isRemoved($0) } ?? notes.last { !isRemoved($0) })?.id
+    }
+
     private static func nonEmpty(_ nodes: [NoteTreeNode]) -> [NoteTreeNode]? {
         nodes.isEmpty ? nil : nodes
+    }
+}
+
+/// Renames in the order they happened, so a path taken before some of them can follow.
+public struct NoteMoves: Sendable {
+    private var moves: [(old: String, new: String)] = []
+
+    public init() {}
+
+    public var count: Int { moves.count }
+
+    /// Records that the note or folder at `old` is now at `new`. Nothing when they are the same.
+    public mutating func append(from old: String, to new: String) {
+        if old != new { moves.append((old, new)) }
+    }
+
+    /// Where the item that was at `path` after `since` moves is now.
+    public func current(_ path: String, since: Int) -> String {
+        moves.dropFirst(since).reduce(path) { NoteTree.remap($0, from: $1.old, to: $1.new) }
     }
 }

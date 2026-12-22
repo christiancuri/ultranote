@@ -166,13 +166,21 @@ public final class EditorController {
     // MARK: - Swift → JS
 
     /// Replaces the document. The page clears its undo history and emits no `contentChanged`.
+    /// Ends a hold.
     public func setNote(noteId: String, markdown: String) async throws {
         _ = try await perform(.setNote(noteId: noteId, markdown: markdown))
     }
 
-    /// The current document as Markdown.
-    public func getMarkdown() async throws -> String {
-        try await string(from: .getMarkdown)
+    /// The current document as Markdown. With `hold`, the page refuses every edit from the same
+    /// step on, until ``setNote(noteId:markdown:)``, ``releaseHold()`` or 10 seconds.
+    public func getMarkdown(hold: Bool = false) async throws -> String {
+        try await string(from: hold ? .getMarkdownAndHold : .getMarkdown)
+    }
+
+    /// Ends a hold without a new document. A page that cannot answer has no hold to end, or ends
+    /// it by itself.
+    public func releaseHold() async {
+        _ = try? await perform(.releaseHold)
     }
 
     /// The current document as plain text, blocks separated by a blank line.

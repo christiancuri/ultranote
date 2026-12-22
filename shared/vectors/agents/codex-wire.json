@@ -1,0 +1,981 @@
+{
+  "about" : "Shared by AgentKitTests (Swift) and UltraNote.Agents.Tests (C#). Expected values come from Swift: see Support/Vectors.swift.",
+  "arguments" : [
+    {
+      "expected" : [
+        "app-server",
+        "--disable",
+        "plugins",
+        "--disable",
+        "apps",
+        "--disable",
+        "shell_tool",
+        "--disable",
+        "memories",
+        "--disable",
+        "hooks",
+        "--disable",
+        "goals",
+        "--disable",
+        "image_generation",
+        "--disable",
+        "browser_use",
+        "--disable",
+        "computer_use",
+        "--disable",
+        "tool_suggest",
+        "--disable",
+        "skill_search",
+        "--disable",
+        "sleep_tool"
+      ],
+      "mcpServers" : [
+
+      ],
+      "name" : "no servers"
+    },
+    {
+      "expected" : [
+        "app-server",
+        "-c",
+        "mcp_servers.node_repl.enabled=false",
+        "-c",
+        "mcp_servers.a-b.enabled=false",
+        "-c",
+        "mcp_servers.\"my.server\".enabled=false",
+        "-c",
+        "mcp_servers.\"my server\".enabled=false",
+        "-c",
+        "mcp_servers.\"a\\\"b\\\\c\".enabled=false",
+        "-c",
+        "mcp_servers.\"ação\".enabled=false",
+        "-c",
+        "mcp_servers.\"\".enabled=false",
+        "--disable",
+        "plugins",
+        "--disable",
+        "apps",
+        "--disable",
+        "shell_tool",
+        "--disable",
+        "memories",
+        "--disable",
+        "hooks",
+        "--disable",
+        "goals",
+        "--disable",
+        "image_generation",
+        "--disable",
+        "browser_use",
+        "--disable",
+        "computer_use",
+        "--disable",
+        "tool_suggest",
+        "--disable",
+        "skill_search",
+        "--disable",
+        "sleep_tool"
+      ],
+      "mcpServers" : [
+        "node_repl",
+        "a-b",
+        "my.server",
+        "my server",
+        "a\"b\\c",
+        "ação",
+        ""
+      ],
+      "name" : "names that need quotes"
+    }
+  ],
+  "configs" : [
+    {
+      "expected" : [
+        "node_repl",
+        "my server",
+        "inline",
+        "quoted.name"
+      ],
+      "name" : "tables, quotes and inline",
+      "toml" : "model = \"gpt-6-luna\"\n[mcp_servers.node_repl]\ncommand = \"node\"\n[mcp_servers.node_repl.env]\nX = \"1\"\n[mcp_servers.\"my server\"]\ncommand = \"x\"\n# [mcp_servers.commented]\n[mcp_servers]\ninline = { command = \"y\" }\n\"quoted.name\" = { command = \"z\" }\n[profiles.mcp_servers.fake]\n"
+    },
+    {
+      "expected" : [
+        "node_repl",
+        "my server",
+        "inline",
+        "quoted.name"
+      ],
+      "name" : "Windows line endings",
+      "toml" : "model = \"gpt-6-luna\"\r\n[mcp_servers.node_repl]\r\ncommand = \"node\"\r\n[mcp_servers.node_repl.env]\r\nX = \"1\"\r\n[mcp_servers.\"my server\"]\r\ncommand = \"x\"\r\n# [mcp_servers.commented]\r\n[mcp_servers]\r\ninline = { command = \"y\" }\r\n\"quoted.name\" = { command = \"z\" }\r\n[profiles.mcp_servers.fake]\r\n"
+    },
+    {
+      "expected" : [
+
+      ],
+      "name" : "empty",
+      "toml" : ""
+    },
+    {
+      "expected" : [
+        "spaced",
+        "single quoted",
+        "array",
+        "a"
+      ],
+      "name" : "odd",
+      "toml" : "  [ mcp_servers.spaced ]\n[mcp_servers.'single quoted']\n[mcp_servers.\"open]\n[[mcp_servers.array]]\n[mcp_servers]\na.b = 1\na.c = 2\n = 3\nnovalue\n[other]\nx = 1\n"
+    }
+  ],
+  "errors" : [
+    {
+      "expected" : {
+        "code" : "usageLimit",
+        "resetsAt" : 1795999999
+      },
+      "lines" : [
+        "{\"method\": \"account/rateLimits/updated\", \"params\": {\"rateLimits\": {\"primary\": {\"usedPercent\": 100, \"resetsAt\": 1795574707}, \"secondary\": {\"usedPercent\": 100, \"resetsAt\": 1795999999}}}}",
+        "{\"method\": \"turn/completed\", \"params\": {\"threadId\": \"t\", \"turn\": {\"id\": \"u\", \"status\": \"failed\", \"error\": {\"message\": \"x\", \"codexErrorInfo\": \"usageLimitExceeded\"}}}}"
+      ],
+      "name" : "usage limit"
+    },
+    {
+      "expected" : {
+        "code" : "usageLimit"
+      },
+      "lines" : [
+        "{\"method\": \"turn/completed\", \"params\": {\"threadId\": \"t\", \"turn\": {\"id\": \"u\", \"status\": \"failed\", \"error\": {\"codexErrorInfo\": \"usageLimitExceeded\"}}}}"
+      ],
+      "name" : "usage limit without limits"
+    },
+    {
+      "expected" : {
+        "code" : "notLoggedIn"
+      },
+      "lines" : [
+        "{\"method\": \"turn/completed\", \"params\": {\"threadId\": \"t\", \"turn\": {\"id\": \"u\", \"status\": \"failed\", \"error\": {\"codexErrorInfo\": \"unauthorized\"}}}}"
+      ],
+      "name" : "unauthorized"
+    },
+    {
+      "expected" : {
+        "code" : "modelUnavailable"
+      },
+      "lines" : [
+        "{\"method\": \"turn/completed\", \"params\": {\"threadId\": \"t\", \"turn\": {\"id\": \"u\", \"status\": \"failed\", \"error\": {\"codexErrorInfo\": \"modelNotFound\"}}}}"
+      ],
+      "name" : "model"
+    },
+    {
+      "expected" : {
+        "code" : "usageLimit",
+        "resetsAt" : 1795999999
+      },
+      "lines" : [
+        "{\"method\": \"account/rateLimits/updated\", \"params\": {\"rateLimits\": {\"primary\": {\"usedPercent\": 100, \"resetsAt\": 1795574707}, \"secondary\": {\"usedPercent\": 100, \"resetsAt\": 1795999999}}}}",
+        "{\"method\": \"turn/completed\", \"params\": {\"threadId\": \"t\", \"turn\": {\"id\": \"u\", \"status\": \"failed\", \"error\": {\"message\": \"boom\"}}}}"
+      ],
+      "name" : "reached window"
+    },
+    {
+      "expected" : {
+        "code" : "notLoggedIn"
+      },
+      "lines" : [
+        "{\"method\": \"turn/completed\", \"params\": {\"threadId\": \"t\", \"turn\": {\"id\": \"u\", \"status\": \"failed\", \"error\": {\"message\": \"unexpected status 401 Unauthorized: Missing bearer\"}}}}"
+      ],
+      "name" : "401 in the message"
+    },
+    {
+      "expected" : {
+        "code" : "other",
+        "detail" : "boom"
+      },
+      "lines" : [
+        "{\"method\": \"turn/completed\", \"params\": {\"threadId\": \"t\", \"turn\": {\"id\": \"u\", \"status\": \"failed\", \"error\": {\"message\": \" boom\\n\", \"codexErrorInfo\": \"serverOverloaded\"}}}}"
+      ],
+      "name" : "other"
+    },
+    {
+      "expected" : {
+        "code" : "other",
+        "detail" : "Codex returned an error."
+      },
+      "lines" : [
+        "{\"method\": \"turn/completed\", \"params\": {\"threadId\": \"t\", \"turn\": {\"id\": \"u\", \"status\": \"failed\", \"error\": null}}}"
+      ],
+      "name" : "no error"
+    },
+    {
+      "expected" : {
+        "code" : "other",
+        "detail" : "ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação "
+      },
+      "lines" : [
+        "{\"method\": \"turn/completed\", \"params\": {\"threadId\": \"t\", \"turn\": {\"id\": \"u\", \"status\": \"failed\", \"error\": {\"message\": \"ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação \"}}}}"
+      ],
+      "name" : "long message"
+    }
+  ],
+  "messages" : [
+    {
+      "expected" : {
+        "delta" : "Olá 👩🏽‍💻",
+        "kind" : "agentDelta",
+        "threadId" : "t",
+        "turnId" : "u"
+      },
+      "line" : "{\"method\": \"item/agentMessage/delta\", \"params\": {\"threadId\": \"t\", \"turnId\": \"u\", \"delta\": \"Olá 👩🏽‍💻\"}}",
+      "name" : "delta"
+    },
+    {
+      "expected" : {
+        "delta" : "",
+        "kind" : "agentDelta",
+        "threadId" : "t"
+      },
+      "line" : "{\"method\": \"item/agentMessage/delta\", \"params\": {\"threadId\": \"t\"}}",
+      "name" : "delta without text"
+    },
+    {
+      "expected" : {
+        "kind" : "activity",
+        "threadId" : "t",
+        "turnId" : "u"
+      },
+      "line" : "{\"method\": \"item/started\", \"params\": {\"threadId\": \"t\", \"turnId\": \"u\", \"item\": {\"type\": \"reasoning\"}}}",
+      "name" : "reasoning started"
+    },
+    {
+      "expected" : {
+        "kind" : "ignored"
+      },
+      "line" : "{\"method\": \"item/started\", \"params\": {\"threadId\": \"t\", \"turnId\": \"u\", \"item\": {\"type\": \"agentMessage\"}}}",
+      "name" : "agent message started"
+    },
+    {
+      "expected" : {
+        "kind" : "ignored"
+      },
+      "line" : "{\"method\": \"item/started\", \"params\": {\"threadId\": \"t\", \"turnId\": \"u\", \"item\": {\"type\": \"userMessage\"}}}",
+      "name" : "user message started"
+    },
+    {
+      "expected" : {
+        "kind" : "activity",
+        "threadId" : "t",
+        "turnId" : "u"
+      },
+      "line" : "{\"method\": \"item/started\", \"params\": {\"threadId\": \"t\", \"turnId\": \"u\"}}",
+      "name" : "item started without an item"
+    },
+    {
+      "expected" : {
+        "kind" : "agentMessage",
+        "text" : "OK",
+        "threadId" : "t",
+        "turnId" : "u"
+      },
+      "line" : "{\"method\": \"item/completed\", \"params\": {\"threadId\": \"t\", \"turnId\": \"u\", \"item\": {\"type\": \"agentMessage\", \"text\": \"OK\"}}}",
+      "name" : "agent message"
+    },
+    {
+      "expected" : {
+        "kind" : "agentMessage",
+        "text" : "",
+        "threadId" : "t",
+        "turnId" : "u"
+      },
+      "line" : "{\"method\": \"item/completed\", \"params\": {\"threadId\": \"t\", \"turnId\": \"u\", \"item\": {\"type\": \"agentMessage\"}}}",
+      "name" : "agent message without text"
+    },
+    {
+      "expected" : {
+        "kind" : "ignored"
+      },
+      "line" : "{\"method\": \"item/completed\", \"params\": {\"threadId\": \"t\", \"turnId\": \"u\", \"item\": {\"type\": \"reasoning\"}}}",
+      "name" : "reasoning completed"
+    },
+    {
+      "expected" : {
+        "kind" : "ignored"
+      },
+      "line" : "{\"method\": \"item/completed\", \"params\": {\"threadId\": \"t\", \"turnId\": \"u\"}}",
+      "name" : "item completed without an item"
+    },
+    {
+      "expected" : {
+        "kind" : "activity",
+        "threadId" : "t",
+        "turnId" : "u"
+      },
+      "line" : "{\"method\": \"item/reasoning/summaryTextDelta\", \"params\": {\"threadId\": \"t\", \"turnId\": \"u\", \"delta\": \"x\"}}",
+      "name" : "reasoning summary"
+    },
+    {
+      "expected" : {
+        "kind" : "activity",
+        "threadId" : "t",
+        "turnId" : "u"
+      },
+      "line" : "{\"method\": \"item/reasoning/textDelta\", \"params\": {\"threadId\": \"t\", \"turnId\": \"u\"}}",
+      "name" : "reasoning text"
+    },
+    {
+      "expected" : {
+        "kind" : "turnCompleted",
+        "status" : "completed",
+        "threadId" : "t",
+        "turnId" : "u"
+      },
+      "line" : "{\"method\": \"turn/completed\", \"params\": {\"threadId\": \"t\", \"turn\": {\"id\": \"u\", \"status\": \"completed\", \"error\": null}}}",
+      "name" : "turn completed"
+    },
+    {
+      "expected" : {
+        "kind" : "turnCompleted",
+        "status" : "interrupted",
+        "threadId" : "t",
+        "turnId" : "u"
+      },
+      "line" : "{\"method\": \"turn/completed\", \"params\": {\"threadId\": \"t\", \"turn\": {\"id\": \"u\", \"status\": \"interrupted\"}}}",
+      "name" : "turn interrupted"
+    },
+    {
+      "expected" : {
+        "error" : {
+          "info" : "modelNotFound",
+          "message" : "m"
+        },
+        "kind" : "turnCompleted",
+        "status" : "failed",
+        "threadId" : "t",
+        "turnId" : "u"
+      },
+      "line" : "{\"method\": \"turn/completed\", \"params\": {\"threadId\": \"t\", \"turn\": {\"id\": \"u\", \"status\": \"failed\", \"error\": {\"message\": \"m\", \"codexErrorInfo\": \"modelNotFound\"}}}}",
+      "name" : "turn failed"
+    },
+    {
+      "expected" : {
+        "error" : {
+          "info" : "httpConnectionFailed",
+          "message" : "down"
+        },
+        "kind" : "turnCompleted",
+        "status" : "failed",
+        "threadId" : "t",
+        "turnId" : "u"
+      },
+      "line" : "{\"method\": \"turn/completed\", \"params\": {\"threadId\": \"t\", \"turn\": {\"id\": \"u\", \"status\": \"failed\", \"error\": {\"message\": \"down\", \"codexErrorInfo\": {\"httpConnectionFailed\": {\"httpStatusCode\": 502}}}}}}",
+      "name" : "turn failed with an object"
+    },
+    {
+      "expected" : {
+        "kind" : "turnCompleted",
+        "status" : "completed",
+        "threadId" : "t",
+        "turnId" : "u"
+      },
+      "line" : "{\"method\": \"turn/completed\", \"params\": {\"threadId\": \"t\", \"turnId\": \"u\"}}",
+      "name" : "turn completed without a turn"
+    },
+    {
+      "expected" : {
+        "error" : {
+          "message" : "Reconnecting... 2/5"
+        },
+        "kind" : "error",
+        "threadId" : "t",
+        "turnId" : "u",
+        "willRetry" : true
+      },
+      "line" : "{\"method\": \"error\", \"params\": {\"threadId\": \"t\", \"turnId\": \"u\", \"willRetry\": true, \"error\": {\"message\": \"Reconnecting... 2/5\"}}}",
+      "name" : "error that will retry"
+    },
+    {
+      "expected" : {
+        "error" : {
+          "info" : "unauthorized",
+          "message" : ""
+        },
+        "kind" : "error",
+        "threadId" : "t",
+        "turnId" : "u",
+        "willRetry" : false
+      },
+      "line" : "{\"method\": \"error\", \"params\": {\"threadId\": \"t\", \"turnId\": \"u\", \"error\": {\"codexErrorInfo\": \"unauthorized\"}}}",
+      "name" : "error"
+    },
+    {
+      "expected" : {
+        "kind" : "ignored"
+      },
+      "line" : "{\"method\": \"error\", \"params\": {\"threadId\": \"t\", \"turnId\": \"u\"}}",
+      "name" : "error without an error"
+    },
+    {
+      "expected" : {
+        "kind" : "ignored"
+      },
+      "line" : "{\"method\": \"error\", \"params\": {\"threadId\": \"t\", \"turnId\": \"u\", \"error\": \"x\"}}",
+      "name" : "error as text"
+    },
+    {
+      "expected" : {
+        "kind" : "rateLimits",
+        "reached" : 0
+      },
+      "line" : "{\"method\": \"account/rateLimits/updated\", \"params\": {\"rateLimits\": {\"primary\": {\"usedPercent\": 99.9, \"resetsAt\": 10}, \"secondary\": null}}}",
+      "name" : "limits free"
+    },
+    {
+      "expected" : {
+        "kind" : "rateLimits",
+        "reached" : 2,
+        "resetsAt" : 1795999999
+      },
+      "line" : "{\"method\": \"account/rateLimits/updated\", \"params\": {\"rateLimits\": {\"primary\": {\"usedPercent\": 100, \"resetsAt\": 1795574707}, \"secondary\": {\"usedPercent\": 120.5, \"resetsAt\": 1795999999}}}}",
+      "name" : "limits reached"
+    },
+    {
+      "expected" : {
+        "kind" : "rateLimits",
+        "reached" : 1
+      },
+      "line" : "{\"method\": \"account/rateLimits/updated\", \"params\": {\"rateLimits\": {\"primary\": {\"usedPercent\": 100}}}}",
+      "name" : "limits reached without a time"
+    },
+    {
+      "expected" : {
+        "kind" : "rateLimits",
+        "reached" : 1,
+        "resetsAt" : 20
+      },
+      "line" : "{\"method\": \"account/rateLimits/updated\", \"params\": {\"rateLimits\": {\"primary\": {\"usedPercent\": 3, \"resetsAt\": 20}, \"rateLimitReachedType\": \"credits\"}}}",
+      "name" : "limits reached by type"
+    },
+    {
+      "expected" : {
+        "kind" : "rateLimits",
+        "reached" : 0
+      },
+      "line" : "{\"method\": \"account/rateLimits/updated\", \"params\": {\"rateLimits\": {\"rateLimitReachedType\": null}}}",
+      "name" : "limits type null"
+    },
+    {
+      "expected" : {
+        "kind" : "ignored"
+      },
+      "line" : "{\"method\": \"account/rateLimits/updated\", \"params\": {}}",
+      "name" : "limits missing"
+    },
+    {
+      "expected" : {
+        "id" : 3,
+        "kind" : "response",
+        "result" : {
+          "a" : 1
+        }
+      },
+      "line" : "{\"id\": 3, \"result\": {\"a\": 1}}",
+      "name" : "response"
+    },
+    {
+      "expected" : {
+        "error" : "no",
+        "id" : 3,
+        "kind" : "response"
+      },
+      "line" : "{\"id\": 3, \"error\": {\"code\": 1, \"message\": \"no\"}}",
+      "name" : "response error"
+    },
+    {
+      "expected" : {
+        "error" : "error",
+        "id" : 3,
+        "kind" : "response"
+      },
+      "line" : "{\"id\": 3, \"error\": {}}",
+      "name" : "response error without a message"
+    },
+    {
+      "expected" : {
+        "error" : "error",
+        "id" : 3,
+        "kind" : "response",
+        "result" : {
+
+        }
+      },
+      "line" : "{\"id\": 3, \"result\": {}, \"error\": null}",
+      "name" : "response with a null error"
+    },
+    {
+      "expected" : {
+        "kind" : "ignored"
+      },
+      "line" : "{\"id\": \"3\", \"result\": {}}",
+      "name" : "response with a text id"
+    },
+    {
+      "expected" : {
+        "id" : 3,
+        "kind" : "response",
+        "result" : null
+      },
+      "line" : "{\"id\":3.0,\"result\":null}",
+      "name" : "response with a float id"
+    },
+    {
+      "expected" : {
+        "id" : "abc",
+        "kind" : "serverRequest",
+        "method" : "item/fileChange/requestApproval"
+      },
+      "line" : "{\"id\": \"abc\", \"method\": \"item/fileChange/requestApproval\", \"params\": {}}",
+      "name" : "server request"
+    },
+    {
+      "expected" : {
+        "id" : 0,
+        "kind" : "serverRequest",
+        "method" : "x"
+      },
+      "line" : "{\"id\": 0, \"method\": \"x\"}",
+      "name" : "server request with a number id"
+    },
+    {
+      "expected" : {
+        "kind" : "ignored"
+      },
+      "line" : "{\"method\": \"thread/started\", \"params\": {}}",
+      "name" : "unknown notification"
+    },
+    {
+      "expected" : {
+        "delta" : "",
+        "kind" : "agentDelta"
+      },
+      "line" : "{\"method\": \"item/agentMessage/delta\"}",
+      "name" : "no params"
+    },
+    {
+      "expected" : {
+        "kind" : "ignored"
+      },
+      "line" : "oops",
+      "name" : "garbage"
+    },
+    {
+      "expected" : {
+        "kind" : "ignored"
+      },
+      "line" : "3",
+      "name" : "number"
+    }
+  ],
+  "models" : [
+    {
+      "expected" : {
+        "models" : [
+          {
+            "defaultEffort" : "medium",
+            "description" : "Fast, go-to model for coding and everyday work.",
+            "displayName" : "GPT-6.2-Sol",
+            "efforts" : [
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max",
+              "ultra"
+            ],
+            "id" : "gpt-6.2-sol",
+            "isDefault" : true,
+            "supportsFast" : true
+          },
+          {
+            "defaultEffort" : "low",
+            "description" : "Our most capable model for complex coding and professional work.",
+            "displayName" : "GPT-6.2-Astra",
+            "efforts" : [
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max",
+              "ultra"
+            ],
+            "id" : "gpt-6.2-astra",
+            "isDefault" : false,
+            "supportsFast" : true
+          },
+          {
+            "defaultEffort" : "medium",
+            "description" : "Previous generation model for coding and everyday work.",
+            "displayName" : "GPT-6.1-Sol",
+            "efforts" : [
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max",
+              "ultra"
+            ],
+            "id" : "gpt-6.1-sol",
+            "isDefault" : false,
+            "supportsFast" : true
+          },
+          {
+            "defaultEffort" : "low",
+            "description" : "Efficient model that excels at visual understanding and computer use.",
+            "displayName" : "GPT-6.1 Terra",
+            "efforts" : [
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max",
+              "ultra"
+            ],
+            "id" : "gpt-6.1-terra",
+            "isDefault" : false,
+            "supportsFast" : true
+          },
+          {
+            "defaultEffort" : "medium",
+            "description" : "Previous generation model for complex coding and professional work.",
+            "displayName" : "GPT-6-Astra",
+            "efforts" : [
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max",
+              "ultra"
+            ],
+            "id" : "gpt-6-astra",
+            "isDefault" : false,
+            "supportsFast" : true
+          },
+          {
+            "defaultEffort" : "medium",
+            "description" : "Legacy model for coding and everyday work.",
+            "displayName" : "GPT-6-Sol",
+            "efforts" : [
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max",
+              "ultra"
+            ],
+            "id" : "gpt-6-sol",
+            "isDefault" : false,
+            "supportsFast" : true
+          },
+          {
+            "defaultEffort" : "medium",
+            "description" : "Fast and affordable model for easier tasks.",
+            "displayName" : "GPT-6-Luna",
+            "efforts" : [
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ],
+            "id" : "gpt-6-luna",
+            "isDefault" : false,
+            "supportsFast" : true
+          },
+          {
+            "defaultEffort" : "medium",
+            "description" : "Legacy model for coding and everyday work.",
+            "displayName" : "GPT-5.6-Sol",
+            "efforts" : [
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max",
+              "ultra"
+            ],
+            "id" : "gpt-5.6-sol",
+            "isDefault" : false,
+            "supportsFast" : true
+          },
+          {
+            "defaultEffort" : "medium",
+            "description" : "Legacy balanced model for agentic coding.",
+            "displayName" : "GPT-5.6-Terra",
+            "efforts" : [
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max",
+              "ultra"
+            ],
+            "id" : "gpt-5.6-terra",
+            "isDefault" : false,
+            "supportsFast" : true
+          },
+          {
+            "defaultEffort" : "medium",
+            "description" : "Legacy fast model for simpler tasks.",
+            "displayName" : "GPT-5.6-Luna",
+            "efforts" : [
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ],
+            "id" : "gpt-5.6-luna",
+            "isDefault" : false,
+            "supportsFast" : true
+          }
+        ]
+      },
+      "line" : "{\"id\": 2, \"result\": {\"data\": [{\"id\": \"gpt-6.2-sol\", \"model\": \"gpt-6.2-sol\", \"upgrade\": null, \"upgradeInfo\": null, \"availabilityNux\": null, \"displayName\": \"GPT-6.2-Sol\", \"description\": \"Fast, go-to model for coding and everyday work.\", \"modelSpecialty\": null, \"hidden\": false, \"supportedReasoningEfforts\": [{\"reasoningEffort\": \"low\", \"description\": \"Fast responses with lighter reasoning\"}, {\"reasoningEffort\": \"medium\", \"description\": \"Balances speed and reasoning depth for everyday tasks\"}, {\"reasoningEffort\": \"high\", \"description\": \"Greater reasoning depth for complex problems\"}, {\"reasoningEffort\": \"xhigh\", \"description\": \"Extra high reasoning depth for complex problems\"}, {\"reasoningEffort\": \"max\", \"description\": \"Maximum reasoning depth for the hardest problems\"}, {\"reasoningEffort\": \"ultra\", \"description\": \"Maximum reasoning with automatic task delegation\"}], \"defaultReasoningEffort\": \"medium\", \"inputModalities\": [\"text\", \"image\", \"audio\"], \"supportsPersonality\": false, \"multiAgentVersion\": \"v2\", \"additionalSpeedTiers\": [\"fast\"], \"serviceTiers\": [{\"id\": \"priority\", \"name\": \"Fast\", \"description\": \"2x speed, increased usage\"}], \"defaultServiceTier\": null, \"availableAccessPrograms\": {\"cyber\": [\"standard\"]}, \"isDefault\": true}, {\"id\": \"gpt-6.2-astra\", \"model\": \"gpt-6.2-astra\", \"upgrade\": null, \"upgradeInfo\": null, \"availabilityNux\": null, \"displayName\": \"GPT-6.2-Astra\", \"description\": \"Our most capable model for complex coding and professional work.\", \"modelSpecialty\": null, \"hidden\": false, \"supportedReasoningEfforts\": [{\"reasoningEffort\": \"low\", \"description\": \"Fast responses with lighter reasoning\"}, {\"reasoningEffort\": \"medium\", \"description\": \"Balances speed and reasoning depth for everyday tasks\"}, {\"reasoningEffort\": \"high\", \"description\": \"Greater reasoning depth for complex problems\"}, {\"reasoningEffort\": \"xhigh\", \"description\": \"Extra high reasoning depth for complex problems\"}, {\"reasoningEffort\": \"max\", \"description\": \"Maximum reasoning depth for the hardest problems\"}, {\"reasoningEffort\": \"ultra\", \"description\": \"Maximum reasoning with automatic task delegation\"}], \"defaultReasoningEffort\": \"low\", \"inputModalities\": [\"text\", \"image\"], \"supportsPersonality\": false, \"multiAgentVersion\": \"v2\", \"additionalSpeedTiers\": [\"fast\"], \"serviceTiers\": [{\"id\": \"priority\", \"name\": \"Fast\", \"description\": \"2x speed, increased usage\"}], \"defaultServiceTier\": \"priority\", \"availableAccessPrograms\": {\"cyber\": [\"standard\"]}, \"isDefault\": false}, {\"id\": \"gpt-6.1-sol\", \"model\": \"gpt-6.1-sol\", \"upgrade\": null, \"upgradeInfo\": null, \"availabilityNux\": {\"message\": \"Maximize usage with GPT-6.1 Sol. Try it on complex work for near-Astra performance at a lower cost.\"}, \"displayName\": \"GPT-6.1-Sol\", \"description\": \"Previous generation model for coding and everyday work.\", \"modelSpecialty\": null, \"hidden\": false, \"supportedReasoningEfforts\": [{\"reasoningEffort\": \"low\", \"description\": \"Fast responses with lighter reasoning\"}, {\"reasoningEffort\": \"medium\", \"description\": \"Balances speed and reasoning depth for everyday tasks\"}, {\"reasoningEffort\": \"high\", \"description\": \"Greater reasoning depth for complex problems\"}, {\"reasoningEffort\": \"xhigh\", \"description\": \"Extra high reasoning depth for complex problems\"}, {\"reasoningEffort\": \"max\", \"description\": \"Maximum reasoning depth for the hardest problems\"}, {\"reasoningEffort\": \"ultra\", \"description\": \"Maximum reasoning with automatic task delegation\"}], \"defaultReasoningEffort\": \"medium\", \"inputModalities\": [\"text\", \"image\"], \"supportsPersonality\": false, \"multiAgentVersion\": \"v2\", \"additionalSpeedTiers\": [\"fast\"], \"serviceTiers\": [{\"id\": \"priority\", \"name\": \"Fast\", \"description\": \"2x speed, increased usage\"}], \"defaultServiceTier\": null, \"availableAccessPrograms\": {\"cyber\": [\"standard\"]}, \"isDefault\": false}, {\"id\": \"gpt-6.1-terra\", \"model\": \"gpt-6.1-terra\", \"upgrade\": null, \"upgradeInfo\": null, \"availabilityNux\": null, \"displayName\": \"GPT-6.1 Terra\", \"description\": \"Efficient model that excels at visual understanding and computer use.\", \"modelSpecialty\": null, \"hidden\": false, \"supportedReasoningEfforts\": [{\"reasoningEffort\": \"low\", \"description\": \"Fast responses with lighter reasoning\"}, {\"reasoningEffort\": \"medium\", \"description\": \"Balances speed and reasoning depth for everyday tasks\"}, {\"reasoningEffort\": \"high\", \"description\": \"Greater reasoning depth for complex problems\"}, {\"reasoningEffort\": \"xhigh\", \"description\": \"Extra high reasoning depth for complex problems\"}, {\"reasoningEffort\": \"max\", \"description\": \"Maximum reasoning depth for the hardest problems\"}, {\"reasoningEffort\": \"ultra\", \"description\": \"Maximum reasoning with automatic task delegation\"}], \"defaultReasoningEffort\": \"low\", \"inputModalities\": [\"text\", \"image\"], \"supportsPersonality\": false, \"multiAgentVersion\": \"v2\", \"additionalSpeedTiers\": [\"fast\"], \"serviceTiers\": [{\"id\": \"priority\", \"name\": \"Fast\", \"description\": \"1.5x speed\"}], \"defaultServiceTier\": \"priority\", \"availableAccessPrograms\": {\"cyber\": [\"standard\"]}, \"isDefault\": false}, {\"id\": \"gpt-6-astra\", \"model\": \"gpt-6-astra\", \"upgrade\": null, \"upgradeInfo\": null, \"availabilityNux\": null, \"displayName\": \"GPT-6-Astra\", \"description\": \"Previous generation model for complex coding and professional work.\", \"modelSpecialty\": null, \"hidden\": false, \"supportedReasoningEfforts\": [{\"reasoningEffort\": \"low\", \"description\": \"Fast responses with lighter reasoning\"}, {\"reasoningEffort\": \"medium\", \"description\": \"Balances speed and reasoning depth for everyday tasks\"}, {\"reasoningEffort\": \"high\", \"description\": \"Greater reasoning depth for complex problems\"}, {\"reasoningEffort\": \"xhigh\", \"description\": \"Extra high reasoning depth for complex problems\"}, {\"reasoningEffort\": \"max\", \"description\": \"Maximum reasoning depth for the hardest problems\"}, {\"reasoningEffort\": \"ultra\", \"description\": \"Maximum reasoning with automatic task delegation\"}], \"defaultReasoningEffort\": \"medium\", \"inputModalities\": [\"text\", \"image\"], \"supportsPersonality\": false, \"multiAgentVersion\": \"v2\", \"additionalSpeedTiers\": [\"fast\"], \"serviceTiers\": [{\"id\": \"priority\", \"name\": \"Fast\", \"description\": \"2x speed, increased usage\"}], \"defaultServiceTier\": null, \"availableAccessPrograms\": {\"cyber\": [\"standard\"]}, \"isDefault\": false}, {\"id\": \"gpt-6-sol\", \"model\": \"gpt-6-sol\", \"upgrade\": null, \"upgradeInfo\": null, \"availabilityNux\": null, \"displayName\": \"GPT-6-Sol\", \"description\": \"Legacy model for coding and everyday work.\", \"modelSpecialty\": null, \"hidden\": false, \"supportedReasoningEfforts\": [{\"reasoningEffort\": \"low\", \"description\": \"Fast responses with lighter reasoning\"}, {\"reasoningEffort\": \"medium\", \"description\": \"Balances speed and reasoning depth for everyday tasks\"}, {\"reasoningEffort\": \"high\", \"description\": \"Greater reasoning depth for complex problems\"}, {\"reasoningEffort\": \"xhigh\", \"description\": \"Extra high reasoning depth for complex problems\"}, {\"reasoningEffort\": \"max\", \"description\": \"Maximum reasoning depth for the hardest problems\"}, {\"reasoningEffort\": \"ultra\", \"description\": \"Maximum reasoning with automatic task delegation\"}], \"defaultReasoningEffort\": \"medium\", \"inputModalities\": [\"text\", \"image\"], \"supportsPersonality\": false, \"multiAgentVersion\": \"v2\", \"additionalSpeedTiers\": [\"fast\"], \"serviceTiers\": [{\"id\": \"priority\", \"name\": \"Fast\", \"description\": \"1.5x speed\"}], \"defaultServiceTier\": null, \"availableAccessPrograms\": {\"cyber\": [\"standard\", \"daybreakBlue\"]}, \"isDefault\": false}, {\"id\": \"gpt-6-luna\", \"model\": \"gpt-6-luna\", \"upgrade\": null, \"upgradeInfo\": null, \"availabilityNux\": null, \"displayName\": \"GPT-6-Luna\", \"description\": \"Fast and affordable model for easier tasks.\", \"modelSpecialty\": null, \"hidden\": false, \"supportedReasoningEfforts\": [{\"reasoningEffort\": \"low\", \"description\": \"Fast responses with lighter reasoning\"}, {\"reasoningEffort\": \"medium\", \"description\": \"Balances speed and reasoning depth for everyday tasks\"}, {\"reasoningEffort\": \"high\", \"description\": \"Greater reasoning depth for complex problems\"}, {\"reasoningEffort\": \"xhigh\", \"description\": \"Extra high reasoning depth for complex problems\"}, {\"reasoningEffort\": \"max\", \"description\": \"Maximum reasoning depth for the hardest problems\"}], \"defaultReasoningEffort\": \"medium\", \"inputModalities\": [\"text\", \"image\"], \"supportsPersonality\": false, \"multiAgentVersion\": \"v2\", \"additionalSpeedTiers\": [\"fast\"], \"serviceTiers\": [{\"id\": \"priority\", \"name\": \"Fast\", \"description\": \"1.5x speed\"}], \"defaultServiceTier\": null, \"availableAccessPrograms\": {\"cyber\": [\"standard\", \"daybreakBlue\"]}, \"isDefault\": false}, {\"id\": \"gpt-5.6-sol\", \"model\": \"gpt-5.6-sol\", \"upgrade\": null, \"upgradeInfo\": null, \"availabilityNux\": null, \"displayName\": \"GPT-5.6-Sol\", \"description\": \"Legacy model for coding and everyday work.\", \"modelSpecialty\": null, \"hidden\": false, \"supportedReasoningEfforts\": [{\"reasoningEffort\": \"low\", \"description\": \"Fast responses with lighter reasoning\"}, {\"reasoningEffort\": \"medium\", \"description\": \"Balances speed and reasoning depth for everyday tasks\"}, {\"reasoningEffort\": \"high\", \"description\": \"Greater reasoning depth for complex problems\"}, {\"reasoningEffort\": \"xhigh\", \"description\": \"Extra high reasoning depth for complex problems\"}, {\"reasoningEffort\": \"max\", \"description\": \"Maximum reasoning depth for the hardest problems\"}, {\"reasoningEffort\": \"ultra\", \"description\": \"Maximum reasoning with automatic task delegation\"}], \"defaultReasoningEffort\": \"medium\", \"inputModalities\": [\"text\", \"image\"], \"supportsPersonality\": false, \"multiAgentVersion\": \"v2\", \"additionalSpeedTiers\": [\"fast\"], \"serviceTiers\": [{\"id\": \"priority\", \"name\": \"Fast\", \"description\": \"1.5x speed, increased usage\"}], \"defaultServiceTier\": null, \"availableAccessPrograms\": {\"cyber\": [\"standard\", \"daybreakBlue\"]}, \"isDefault\": false}, {\"id\": \"gpt-5.6-terra\", \"model\": \"gpt-5.6-terra\", \"upgrade\": null, \"upgradeInfo\": null, \"availabilityNux\": null, \"displayName\": \"GPT-5.6-Terra\", \"description\": \"Legacy balanced model for agentic coding.\", \"modelSpecialty\": null, \"hidden\": false, \"supportedReasoningEfforts\": [{\"reasoningEffort\": \"low\", \"description\": \"Fast responses with lighter reasoning\"}, {\"reasoningEffort\": \"medium\", \"description\": \"Balances speed and reasoning depth for everyday tasks\"}, {\"reasoningEffort\": \"high\", \"description\": \"Greater reasoning depth for complex problems\"}, {\"reasoningEffort\": \"xhigh\", \"description\": \"Extra high reasoning depth for complex problems\"}, {\"reasoningEffort\": \"max\", \"description\": \"Maximum reasoning depth for the hardest problems\"}, {\"reasoningEffort\": \"ultra\", \"description\": \"Maximum reasoning with automatic task delegation\"}], \"defaultReasoningEffort\": \"medium\", \"inputModalities\": [\"text\", \"image\"], \"supportsPersonality\": false, \"multiAgentVersion\": \"v2\", \"additionalSpeedTiers\": [\"fast\"], \"serviceTiers\": [{\"id\": \"priority\", \"name\": \"Fast\", \"description\": \"1.5x speed, increased usage\"}], \"defaultServiceTier\": null, \"availableAccessPrograms\": {\"cyber\": [\"standard\", \"daybreakBlue\"]}, \"isDefault\": false}, {\"id\": \"gpt-5.6-luna\", \"model\": \"gpt-5.6-luna\", \"upgrade\": null, \"upgradeInfo\": null, \"availabilityNux\": null, \"displayName\": \"GPT-5.6-Luna\", \"description\": \"Legacy fast model for simpler tasks.\", \"modelSpecialty\": null, \"hidden\": false, \"supportedReasoningEfforts\": [{\"reasoningEffort\": \"low\", \"description\": \"Fast responses with lighter reasoning\"}, {\"reasoningEffort\": \"medium\", \"description\": \"Balances speed and reasoning depth for everyday tasks\"}, {\"reasoningEffort\": \"high\", \"description\": \"Greater reasoning depth for complex problems\"}, {\"reasoningEffort\": \"xhigh\", \"description\": \"Extra high reasoning depth for complex problems\"}, {\"reasoningEffort\": \"max\", \"description\": \"Maximum reasoning depth for the hardest problems\"}], \"defaultReasoningEffort\": \"medium\", \"inputModalities\": [\"text\", \"image\"], \"supportsPersonality\": false, \"multiAgentVersion\": \"v1\", \"additionalSpeedTiers\": [\"fast\"], \"serviceTiers\": [{\"id\": \"priority\", \"name\": \"Fast\", \"description\": \"1.5x speed, increased usage\"}], \"defaultServiceTier\": null, \"availableAccessPrograms\": {\"cyber\": [\"standard\", \"daybreakBlue\"]}, \"isDefault\": false}], \"nextCursor\": null}}",
+      "name" : "recorded"
+    },
+    {
+      "expected" : {
+        "models" : [
+          {
+            "displayName" : "by-model",
+            "efforts" : [
+
+            ],
+            "id" : "by-model",
+            "isDefault" : false,
+            "supportsFast" : false
+          },
+          {
+            "defaultEffort" : "ultra",
+            "displayName" : "M",
+            "efforts" : [
+              "low",
+              "ultra"
+            ],
+            "id" : "m",
+            "isDefault" : true,
+            "supportsFast" : true
+          }
+        ],
+        "nextCursor" : "c2"
+      },
+      "line" : "{\"id\": 1, \"result\": {\"nextCursor\": \"c2\", \"data\": [{\"model\": \"by-model\"}, {\"id\": \"\", \"model\": \"x\"}, {\"id\": \"h\", \"hidden\": true}, {\"id\": \"m\", \"displayName\": \"M\", \"supportedReasoningEfforts\": [{\"reasoningEffort\": \"low\"}, {}, {\"reasoningEffort\": \"ultra\"}], \"defaultReasoningEffort\": \"ultra\", \"serviceTiers\": [{\"id\": \"priority\"}], \"isDefault\": true}]}}",
+      "name" : "odd entries"
+    },
+    {
+      "expected" : {
+        "models" : [
+
+        ]
+      },
+      "line" : "{\"id\": 1, \"result\": {}}",
+      "name" : "empty"
+    }
+  ],
+  "requests" : [
+    {
+      "expected" : {
+        "id" : 1,
+        "method" : "initialize",
+        "params" : {
+          "clientInfo" : {
+            "name" : "ultranote",
+            "title" : "UltraNote",
+            "version" : "9.9"
+          }
+        }
+      },
+      "name" : "initialize",
+      "request" : "initialize",
+      "value" : "9.9"
+    },
+    {
+      "expected" : {
+        "method" : "initialized",
+        "params" : {
+
+        }
+      },
+      "name" : "initialized",
+      "request" : "initialized"
+    },
+    {
+      "effort" : "low",
+      "expected" : {
+        "id" : 1,
+        "method" : "thread/start",
+        "params" : {
+          "approvalPolicy" : "never",
+          "baseInstructions" : "BASE",
+          "config" : {
+            "include_apps_instructions" : false,
+            "include_collaboration_mode_instructions" : false,
+            "include_environment_context" : false,
+            "include_permissions_instructions" : false,
+            "model_reasoning_effort" : "low",
+            "project_doc_max_bytes" : 0,
+            "skills" : {
+              "bundled" : {
+                "enabled" : false
+              },
+              "include_instructions" : false
+            },
+            "web_search" : "disabled"
+          },
+          "cwd" : "/w",
+          "ephemeral" : true,
+          "model" : "m",
+          "sandbox" : "read-only",
+          "serviceTier" : "default"
+        }
+      },
+      "name" : "thread start",
+      "request" : "threadStart",
+      "value" : "/w"
+    },
+    {
+      "expected" : {
+        "id" : 1,
+        "method" : "thread/start",
+        "params" : {
+          "approvalPolicy" : "never",
+          "baseInstructions" : "BASE",
+          "config" : {
+            "include_apps_instructions" : false,
+            "include_collaboration_mode_instructions" : false,
+            "include_environment_context" : false,
+            "include_permissions_instructions" : false,
+            "project_doc_max_bytes" : 0,
+            "skills" : {
+              "bundled" : {
+                "enabled" : false
+              },
+              "include_instructions" : false
+            },
+            "web_search" : "disabled"
+          },
+          "cwd" : "C:\\Users\\Zé\\AI",
+          "ephemeral" : true,
+          "model" : "m",
+          "sandbox" : "read-only",
+          "serviceTier" : "default"
+        }
+      },
+      "name" : "thread start, default effort, Windows folder",
+      "request" : "threadStart",
+      "value" : "C:\\Users\\Zé\\AI"
+    },
+    {
+      "expected" : {
+        "id" : 1,
+        "method" : "turn/start",
+        "params" : {
+          "input" : [
+            {
+              "text" : "Olá \"ação\"\n👩🏽‍💻",
+              "type" : "text"
+            }
+          ],
+          "model" : "m",
+          "serviceTierForTurn" : "default",
+          "threadId" : "t"
+        }
+      },
+      "name" : "turn start",
+      "request" : "turnStart",
+      "value" : "Olá \"ação\"\n👩🏽‍💻"
+    },
+    {
+      "effort" : "high",
+      "expected" : {
+        "id" : 1,
+        "method" : "turn/start",
+        "params" : {
+          "effort" : "high",
+          "input" : [
+            {
+              "text" : "Q",
+              "type" : "text"
+            }
+          ],
+          "model" : "m",
+          "serviceTierForTurn" : "priority",
+          "threadId" : "t"
+        }
+      },
+      "fast" : true,
+      "name" : "turn start, effort and fast",
+      "request" : "turnStart",
+      "value" : "Q"
+    },
+    {
+      "expected" : {
+        "id" : 1,
+        "method" : "turn/interrupt",
+        "params" : {
+          "threadId" : "t",
+          "turnId" : "u"
+        }
+      },
+      "name" : "turn interrupt",
+      "request" : "turnInterrupt"
+    },
+    {
+      "expected" : {
+        "id" : 1,
+        "method" : "thread/unsubscribe",
+        "params" : {
+          "threadId" : "t"
+        }
+      },
+      "name" : "thread unsubscribe",
+      "request" : "threadUnsubscribe"
+    },
+    {
+      "expected" : {
+        "id" : 1,
+        "method" : "model/list",
+        "params" : {
+          "includeHidden" : false,
+          "limit" : 100
+        }
+      },
+      "name" : "model list",
+      "request" : "modelList"
+    },
+    {
+      "expected" : {
+        "id" : 1,
+        "method" : "model/list",
+        "params" : {
+          "cursor" : "c2",
+          "includeHidden" : false,
+          "limit" : 100
+        }
+      },
+      "name" : "model list, next page",
+      "request" : "modelList",
+      "value" : "c2"
+    },
+    {
+      "expected" : {
+        "error" : {
+          "code" : -32601,
+          "message" : "Not supported by this client"
+        },
+        "id" : "abc"
+      },
+      "name" : "decline",
+      "request" : "decline",
+      "value" : "abc"
+    }
+  ]
+}

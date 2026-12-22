@@ -48,6 +48,9 @@ public actor NoteStore {
     let fileManager = FileManager.default
     /// Note id → the bytes last read or written, for the notes this store opened.
     var known: [String: Data] = [:]
+    /// Notes whose title changed in a save and whose file still has to follow it: a rename that
+    /// failed is tried again on the next save.
+    private var renameDue: Set<String> = []
 
     public init(folder: URL) {
         self.folder = folder.standardizedFileURL
@@ -108,15 +111,20 @@ public actor NoteStore {
     }
 
     /// Writes `body` under the note's current front matter atomically, then renames the file
-    /// (and a parent's folder) when the title no longer matches its name. When the file changed
-    /// on disk since it was opened, writes a conflict copy instead
-    /// (see ``SaveOutcome/conflict(original:copy:)``).
+    /// (and a parent's folder) when the title changed. A file whose name never followed its title,
+    /// or follows an older naming rule, keeps it until then. An unchanged body keeps the file's
+    /// original bytes (line endings, BOM, encoding). When the file changed on disk since it was
+    /// opened, writes a conflict copy instead (see ``SaveOutcome/conflict(original:copy:)``).
     public func save(_ id: String, markdown body: String) throws -> SaveOutcome {
         let url = try noteURL(id)
         let onDisk = try? Data(contentsOf: url)
         let base = known[id] ?? onDisk
-        let header = base.map { FrontMatter.split(Self.text(of: $0)).header } ?? ""
-        let data = Data((header + body).utf8)
+        let old = base.map { FrontMatter.split(NoteEncoding.text(of: $0)) }
+        let data = if let base, let old, Self.isSameText(old.body, body) {
+            base
+        } else {
+            NoteEncoding.data(of: (old?.header ?? "") + body, replacing: base)
+        }
         if let onDisk, let base = known[id], onDisk != base, onDisk != data {
             let copy = try writeConflictCopy(of: id, data: data)
             known[id] = onDisk
@@ -126,7 +134,12 @@ public actor NoteStore {
             try data.write(to: url, options: .atomic)
         }
         known[id] = data
-        return .saved(try rename(id, to: NoteText.title(of: body)))
+        let title = NoteText.title(of: body)
+        if old.map({ NoteText.title(of: $0.body) }) != title { renameDue.insert(id) }
+        guard renameDue.contains(id) else { return .saved(try read(id)) }
+        let renamed = try rename(id, to: title)
+        renameDue.remove(id)
+        return .saved(renamed)
     }
 
     /// Replaces the note's tags, rewriting only its front matter (removed when nothing else is
@@ -135,7 +148,7 @@ public actor NoteStore {
     public func setTags(_ tags: [String], for id: String) throws -> Note {
         let url = try noteURL(id)
         guard let onDisk = try? Data(contentsOf: url) else { throw StoreError.noteNotFound(id) }
-        let updated = Data(FrontMatter.settingTags(tags, in: Self.text(of: onDisk)).utf8)
+        let updated = NoteEncoding.data(of: FrontMatter.settingTags(tags, in: NoteEncoding.text(of: onDisk)), replacing: onDisk)
         if updated != onDisk {
             try updated.write(to: url, options: .atomic)
         }
@@ -168,6 +181,7 @@ public actor NoteStore {
     /// Stops tracking a note (it is no longer open).
     public func close(_ id: String) {
         known[id] = nil
+        renameDue.remove(id)
     }
 
     // MARK: - Files
@@ -252,12 +266,13 @@ public actor NoteStore {
         let data = try Data(contentsOf: url)
         let modified = try url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate ?? .distantPast
         let isParent = isDirectory(folderURL(NotePath.stem(of: id)))
-        return Note(id: id, url: url, markdown: Self.text(of: data), modified: modified, isParent: isParent)
+        return Note(id: id, url: url, markdown: NoteEncoding.text(of: data), modified: modified, isParent: isParent)
     }
 
-    /// UTF-8, or Latin-1 (which accepts any bytes) when the file is not UTF-8.
-    static func text(of data: Data) -> String {
-        String(bytes: data, encoding: .utf8) ?? String(bytes: data, encoding: .isoLatin1) ?? ""
+    /// Same text but for the line endings: the editor hands back LF for a CRLF file.
+    static func isSameText(_ old: String, _ new: String) -> Bool {
+        func unified(_ text: String) -> String { text.replacingOccurrences(of: "\r\n", with: "\n") }
+        return old.utf8.elementsEqual(new.utf8) || unified(old).utf8.elementsEqual(unified(new).utf8)
     }
 
     /// Moves a note to `folder/stem.md`, its children folder (when it is a parent) to
@@ -267,6 +282,7 @@ public actor NoteStore {
         let oldChildren = NotePath.stem(of: id)
         let newChildren = NotePath.join(folder, stem)
         let hasChildren = isDirectory(folderURL(oldChildren))
+        let data = known[id] ?? (try? Data(contentsOf: url(for: id)))
         try fileManager.moveItem(at: url(for: id), to: url(for: newID))
         if hasChildren {
             do {
@@ -277,8 +293,12 @@ public actor NoteStore {
             }
             rekey(folder: oldChildren, to: newChildren)
         }
-        if let data = known.removeValue(forKey: id) { known[newID] = data }
-        return try read(newID)
+        if let known = known.removeValue(forKey: id) { self.known[newID] = known }
+        // The file moved. One that cannot be read right now must not look like a failure: the
+        // caller would go on with the old path, and its next save would write a second file.
+        if let note = try? read(newID) { return note }
+        let text = NoteEncoding.text(of: data ?? Data())
+        return Note(id: newID, url: url(for: newID), markdown: text, modified: .now, isParent: hasChildren)
     }
 
     /// Follows a folder move in the conflict bases of the notes inside it.
@@ -290,7 +310,8 @@ public actor NoteStore {
 
     private func writeConflictCopy(of id: String, data: Data) throws -> Note {
         let parent = NotePath.parent(of: id)
-        let stem = NotePath.stem(of: NotePath.name(of: id))
+        // A new file: its name follows the current rule even when the original's does not.
+        let stem = NoteFileName.base(for: NotePath.stem(of: NotePath.name(of: id)))
         let copyID = NotePath.join(parent, freeStem(stem + NoteFileName.conflictMarker, in: parent) + ".md")
         try data.write(to: url(for: copyID), options: .withoutOverwriting)
         known[copyID] = data

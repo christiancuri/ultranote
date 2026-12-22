@@ -20,6 +20,8 @@ final class NotesModel {
         /// What `getMarkdown()` returned right after the last load or save: the editor has
         /// unsaved edits when it returns anything else.
         var baseline: String
+        /// The text a save last failed to write. The user has been told about it.
+        var unsaved: String?
     }
 
     private(set) var notes: [Note] = []
@@ -47,6 +49,8 @@ final class NotesModel {
     var query = ""
     /// The note waiting for the delete confirmation.
     var pendingDeletion: Note?
+    /// ``moves`` when the confirmation was asked for: a save can rename the note meanwhile.
+    @ObservationIgnored private var movesAtDeletionRequest = 0
     /// The last error, shown in an alert.
     var errorMessage: String?
     /// The notes in the Trash (read when the Trash opens and after each change to it).
@@ -70,9 +74,17 @@ final class NotesModel {
     @ObservationIgnored private(set) var store: NoteStore?
     @ObservationIgnored let editor: EditorController
     @ObservationIgnored private(set) var session: Session?
+    /// Renames and moves so far. An operation holds paths from when it was asked for; by the time
+    /// it runs, a save may have renamed the note, or the parent note's folder it is in.
+    @ObservationIgnored private(set) var moves = NoteMoves()
     @ObservationIgnored private var watcher: FolderWatcher?
     @ObservationIgnored private var watchTask: Task<Void, Never>?
     @ObservationIgnored private var tail: Task<Void, Never>?
+    /// The page may be refusing edits (see ``EditorController/getMarkdown(hold:)``).
+    @ObservationIgnored private var isHeld = false
+    /// Queued operations that asked for the hold when they were called: it is not released before
+    /// the last one ran.
+    @ObservationIgnored private var holding = 0
     @ObservationIgnored var purgeTask: Task<Void, Never>?
 
     private static let lastOpenKey = "lastOpenNotePath"
@@ -88,26 +100,38 @@ final class NotesModel {
     /// still runs against the previous folder.
     func start(folder: URL) {
         let store = NoteStore(folder: folder)
-        enqueue {
-            self.store = store
-            try await store.prepare()
-            try await self.reloadList()
-            self.isLoaded = true
-            self.startWatching(folder)
-            await self.reloadTrash()
-            self.startTrashPurging()
-            if let id = self.restorableNoteID() ?? self.notes.first?.id {
-                try await self.open(id)
-            }
+        enqueue { try await self.load(store) }
+    }
+
+    private func load(_ store: NoteStore) async throws {
+        self.store = store
+        try await store.prepare()
+        try await reloadList()
+        isLoaded = true
+        startWatching(store.folder)
+        await reloadTrash()
+        startTrashPurging()
+        if let id = restorableNoteID() ?? notes.first?.id {
+            try await open(id)
         }
     }
 
-    /// Saves the open note, leaves the current folder and opens `folder` instead.
-    func switchFolder(to folder: URL) {
+    /// Saves the open note, leaves the current folder and opens `folder` instead. When the note
+    /// cannot be saved, the current folder and the text on screen stay, and `onFailure` runs.
+    func switchFolder(to folder: URL, onSwitch: @escaping @MainActor () -> Void, onFailure: @escaping @MainActor () -> Void) {
         guard folder.standardizedFileURL != store?.folder else { return }
-        enqueue {
-            try await self.flushOpenNote()
-            await self.clearSelection()
+        enqueue(holdingEdits: true) {
+            do {
+                try await self.flushOpenNote(hold: true)
+            } catch {
+                onFailure()
+                throw error
+            }
+            onSwitch()
+            // Hidden and still held until the new folder's note replaces the text; without one,
+            // enqueue(_:) empties the page.
+            await self.closeSession()
+            self.selectedID = nil
             self.stopWatching()
             self.notes = []
             self.folders = []
@@ -116,18 +140,22 @@ final class NotesModel {
             self.expanded = []
             self.trashedNotes = []
             self.isLoaded = false
-            self.store = nil
+            try await self.load(NoteStore(folder: folder))
         }
-        start(folder: folder)
     }
 
     /// The folder of the store in use.
     var folder: URL? { store?.folder }
 
-    /// Saves pending edits of the open note. Awaitable, for window close and quit.
-    func flush() async {
-        enqueue { try await self.flushOpenNote() }
-        await tail?.value
+    /// Saves pending edits of the open note. Awaitable, for window close and quit. Returns the
+    /// error, for the caller to show, when they are not on disk: quitting now would lose them.
+    @discardableResult
+    func flush() async -> (any Error)? {
+        var failure: (any Error)?
+        await enqueue {
+            do { try await self.flushOpenNote() } catch { failure = error }
+        }.value
+        return failure
     }
 
     /// Waits until every operation enqueued so far has finished.
@@ -146,9 +174,10 @@ final class NotesModel {
         selectedFolder = nil
         guard id != session?.noteID else { return }
         selectedID = id
+        let since = moves.count
         enqueue {
             try await self.flushOpenNote()
-            try await self.open(id)
+            try await self.open(self.moves.current(id, since: since))
             await self.editor.focus()
         }
     }
@@ -160,9 +189,10 @@ final class NotesModel {
         query = ""
         tagFilter = nil
         expandAncestors(of: NotePath.join(folder, "x"))
-        enqueue {
-            try await self.flushOpenNote()
-            let note = try await store.createNote(inFolder: folder)
+        let since = moves.count
+        enqueue(holdingEdits: true) {
+            try await self.flushOpenNote(hold: true)
+            let note = try await store.createNote(inFolder: self.moves.current(folder, since: since))
             self.selectedFolder = nil
             try await self.reloadList()
             try await self.open(note.id)
@@ -172,21 +202,35 @@ final class NotesModel {
 
     func requestDeletion(of id: String? = nil) {
         pendingDeletion = notes.first { $0.id == (id ?? selectedID) }
+        movesAtDeletionRequest = moves.count
     }
 
+    /// Moves the note waiting in ``pendingDeletion`` (with its subnotes) to the Trash.
     func confirmDeletion() {
-        guard let note = pendingDeletion, let store else { return }
+        guard let note = pendingDeletion else { return }
         pendingDeletion = nil
-        enqueue {
-            let next = self.neighbour(of: note.id)
-            if self.session?.noteID == note.id { await self.closeSession() }
-            try await store.trash(note.id)
+        trash(note.id, since: movesAtDeletionRequest) { try await $0.trash($1) }
+    }
+
+    /// Moves a note or folder to the Trash. When the open note is in it, that note is saved first
+    /// and a neighbour opens, or the editor clears.
+    func trash(_ item: String, since: Int, _ operation: @escaping @MainActor (NoteStore, String) async throws -> Void) {
+        guard let store else { return }
+        enqueue(holdingEdits: true) {
+            if self.isOpen(inside: self.moves.current(item, since: since)) {
+                // On a conflict the file holds text the user has not seen: it stays.
+                guard try await self.flushOpenNote(hold: true) else { return }
+            }
+            let path = self.moves.current(item, since: since)
+            let next = NoteTree.neighbour(of: path, in: self.notes)
+            let wasOpen = self.isOpen(inside: path)
+            try await operation(store, path)
+            if wasOpen { await self.closeSession() }
+            if let folder = self.selectedFolder, NotePath.isSameOrInside(folder, NotePath.stem(of: path)) { self.selectedFolder = nil }
             try await self.reloadList()
             await self.reloadTrash()
-            if self.selectedID == note.id || self.selectedID == nil, let next {
-                try await self.open(next)
-            } else if self.selectedID == note.id || self.selectedID == nil {
-                await self.clearSelection()
+            if wasOpen || self.selectedID == nil {
+                if let next { try await self.open(next) } else { await self.clearSelection() }
             }
         }
     }
@@ -198,63 +242,127 @@ final class NotesModel {
         guard change.noteId == session?.token else { return }
         enqueue {
             guard change.noteId == self.session?.token else { return }
-            try await self.save(change.markdown)
+            let isKnown = change.markdown == self.session?.unsaved
+            do {
+                try await self.save(change.markdown)
+            } catch where isKnown {
+                Log.app.error("notes: still not saved: \(error.localizedDescription, privacy: .public)")
+            }
         }
     }
 
     // MARK: - Queue
 
-    /// Runs `operation` after every operation enqueued before it. Errors go to the alert.
+    /// Runs `operation` after every operation enqueued before it. Errors go to the alert, and
+    /// the selection goes back to the note in the editor.
+    ///
+    /// With `holdingEdits` the page refuses edits from this call on, not only when the operation's
+    /// turn comes: what is typed after New Note must not land in the note on screen. A hold that no
+    /// `setNote` ended is released after the operation, whether it worked or not.
     @discardableResult
-    func enqueue(_ operation: @escaping @MainActor () async throws -> Void) -> Task<Void, Never> {
+    func enqueue(holdingEdits: Bool = false, _ operation: @escaping @MainActor () async throws -> Void) -> Task<Void, Never> {
         let previous = tail
+        if holdingEdits { holding += 1 }
+        let hold = holdingEdits ? Task { _ = try? await self.readEditor(hold: true) } : nil
         let task = Task { @MainActor in
             await previous?.value
+            await hold?.value
             do {
                 try await operation()
             } catch {
                 Log.app.error("notes: \(error.localizedDescription, privacy: .public)")
                 self.errorMessage = error.localizedDescription
+                if let session = self.session {
+                    self.selectedID = session.noteID
+                } else if self.selectedID != nil {
+                    await self.clearSelection()
+                }
+            }
+            if holdingEdits { self.holding -= 1 }
+            if self.isHeld, self.holding == 0 {
+                if self.session == nil { await self.clearSelection() }
+                self.isHeld = false
+                await self.editor.releaseHold()
             }
         }
         tail = task
         return task
     }
 
+    // MARK: - Editor
+
+    /// The editor's Markdown. With `hold`, for the last read before another note is shown: the page
+    /// refuses edits from this read on, so none is left behind.
+    func readEditor(hold: Bool = false) async throws -> String {
+        if hold { isHeld = true } // Also when the call fails: the page may have got it.
+        return try await editor.getMarkdown(hold: hold)
+    }
+
+    private func show(noteID token: String, _ markdown: String) async throws {
+        try await editor.setNote(noteId: token, markdown: markdown)
+        isHeld = false
+    }
+
     // MARK: - Steps (run inside the queue)
 
+    /// Reads the note first: when that fails, the open note stays open and editable.
     func open(_ id: String) async throws {
         guard let store else { return }
-        await closeSession()
+        let since = moves.count
         let note = try await store.open(id)
+        if session?.noteID != id { try await flushOpenNote(hold: true) } // What was typed while it was read.
+        let id = moves.current(id, since: since)
+        let previous = session?.noteID
         let token = UUID().uuidString
-        try await editor.setNote(noteId: token, markdown: note.body)
+        // When this fails nobody knows what the page shows: without a session, enqueue(_:) empties it.
+        session = nil
+        try await show(noteID: token, note.body)
+        // Before anything else can fail: from here on, what is typed belongs to this note.
+        session = Session(token: token, noteID: id, baseline: note.body)
+        selectedID = id
+        expandAncestors(of: id)
+        rememberOpenNote()
+        if let previous, previous != id { await store.close(previous) }
         // The adapter may normalise the Markdown; its own output is the baseline.
-        let baseline = try await editor.getMarkdown()
-        session = Session(token: token, noteID: note.id, baseline: baseline)
-        selectedID = note.id
-        expandAncestors(of: note.id)
-        AppModel.defaults.set(note.url.path(percentEncoded: false), forKey: Self.lastOpenKey)
+        session?.baseline = try await readEditor()
     }
 
-    func flushOpenNote() async throws {
-        guard let session else { return }
-        let markdown = try await editor.getMarkdown()
-        if markdown != session.baseline {
-            try await save(markdown)
+    private func rememberOpenNote() {
+        guard let store, let session else { return }
+        let url = store.folder.appending(path: session.noteID, directoryHint: .notDirectory)
+        AppModel.defaults.set(url.path(percentEncoded: false), forKey: Self.lastOpenKey)
+    }
+
+    /// Whether the open note is the note or folder at `path`, or inside it.
+    func isOpen(inside path: String) -> Bool {
+        session.map { NotePath.isSameOrInside(NotePath.stem(of: $0.noteID), NotePath.stem(of: path)) } ?? false
+    }
+
+    /// Returns `false` when the edits went to a conflict copy.
+    @discardableResult
+    func flushOpenNote(hold: Bool = false) async throws -> Bool {
+        guard let session else { return true }
+        let markdown = try await readEditor(hold: hold)
+        return markdown == session.baseline ? true : try await save(markdown)
+    }
+
+    /// Returns `false` when the edits went to a conflict copy.
+    @discardableResult
+    func save(_ markdown: String) async throws -> Bool {
+        guard let store, let current = session else { return true }
+        var isConflict = false
+        let outcome: NoteStore.SaveOutcome
+        do {
+            outcome = try await store.save(current.noteID, markdown: markdown)
+        } catch {
+            session?.unsaved = markdown
+            throw error
         }
-    }
-
-    func save(_ markdown: String) async throws {
-        guard let store, let current = session else { return }
-        switch try await store.save(current.noteID, markdown: markdown) {
+        session?.unsaved = nil
+        switch outcome {
         case .saved(let note):
-            session?.noteID = note.id
             session?.baseline = markdown
-            if selectedID == current.noteID { selectedID = note.id }
-            if note.id != current.noteID {
-                AppModel.defaults.set(note.url.path(percentEncoded: false), forKey: Self.lastOpenKey)
-            }
+            followMove(from: current.noteID, to: note.id)
         case .conflict(let original, let copy):
             // The file changed elsewhere: it keeps that version, the edits on screen now
             // belong to the copy.
@@ -262,10 +370,29 @@ final class NotesModel {
             await store.close(current.noteID)
             session?.noteID = copy.id
             session?.baseline = markdown
-            selectedID = copy.id
+            // Not when another note was clicked meanwhile.
+            if selectedID == current.noteID { selectedID = copy.id }
+            isConflict = true
             errorMessage = L("“\(original.title)” changed in another app. Your edits were saved as “\(copy.id)”.")
         }
         try await reloadList()
+        return !isConflict
+    }
+
+    /// Follows a rename or move of a note or folder in everything that holds a path. The open
+    /// note stays in the editor; the store follows its files by itself.
+    func followMove(from old: String, to new: String) {
+        guard old != new else { return }
+        func follow(_ path: String) -> String { NoteTree.remap(path, from: old, to: new) }
+        moves.append(from: old, to: new)
+        if let id = session?.noteID { session?.noteID = follow(id) }
+        rememberOpenNote()
+        // The selection can be a subnote clicked meanwhile: its path changed with the parent's.
+        selectedID = selectedID.map(follow)
+        selectedFolder = selectedFolder.map(follow)
+        taggedNoteID = taggedNoteID.map(follow)
+        pendingFolderDeletion = pendingFolderDeletion.map(follow)
+        expanded = Set(expanded.map { NoteTreeNode.folderPath(inID: $0).map { NoteTreeNode.folderID(follow($0)) } ?? follow($0) })
     }
 
     func reloadList() async throws {
@@ -289,8 +416,10 @@ final class NotesModel {
     func clearSelection() async {
         await closeSession()
         selectedID = nil
+        // The page is hidden now: no more keys go to it.
+        if editor.hasKeyboardFocus { editor.webView.window?.makeFirstResponder(nil) }
         do {
-            try await editor.setNote(noteId: UUID().uuidString, markdown: "")
+            try await show(noteID: UUID().uuidString, "")
         } catch {
             Log.app.error("notes: clearing the editor failed: \(error.localizedDescription, privacy: .public)")
         }
@@ -308,12 +437,6 @@ final class NotesModel {
         self.watcher?.stop()
         self.watcher = watcher
         watchTask = task
-    }
-
-    func neighbour(of id: String) -> String? {
-        guard let index = notes.firstIndex(where: { $0.id == id }) else { return nil }
-        let rest = notes.filter { $0.id != id }
-        return rest.isEmpty ? nil : rest[min(index, rest.count - 1)].id
     }
 
     private func restorableNoteID() -> String? {

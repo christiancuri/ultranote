@@ -16,14 +16,15 @@ extension NoteStore {
     }
 
     /// Renames a folder in place. When it is a parent note's folder, the note file is renamed
-    /// with it so they stay paired (the next save renames both back after the note's title).
+    /// with it so they stay paired (the next title change renames both after the title).
     /// Returns the new relative path.
     public func renameFolder(_ path: String, to name: String) throws -> String {
         let path = try existingFolder(path, allowRoot: false)
         let parent = NotePath.parent(of: path)
         let oldName = NotePath.name(of: path)
         let base = NoteFileName.base(for: name)
-        if base == oldName { return path }
+        // The unchanged name may follow an older rule: confirming it is not a rename.
+        if name == oldName || base == oldName { return path }
         let stem = freeStem(base, in: parent, excluding: [oldName.lowercased()])
         return try moveFolderItems(path, into: parent, stem: stem)
     }

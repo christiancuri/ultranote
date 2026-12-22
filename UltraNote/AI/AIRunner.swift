@@ -11,9 +11,9 @@ final class AIRunner {
     private let editor: EditorController
 
     /// The request being answered.
-    private var current: (id: String, task: Task<Void, Never>)?
-    /// Whether the provider holds a conversation the next fresh request must not see.
-    private var hasConversation = false
+    private var current: (id: String, provider: AskProviderID, task: Task<Void, Never>)?
+    /// The provider holding a conversation that the next fresh request must not see.
+    private var conversation: AskProviderID?
 
     init(service: AIService, editor: EditorController) {
         self.service = service
@@ -35,22 +35,26 @@ final class AIRunner {
         let settings = service.settings
         let action = payload.action.flatMap(NoteAction.init(rawValue:))
         // With a preset the editor sends its label as the instruction; the template says it all.
-        let prompt = NotePrompt(
+        var prompt = NotePrompt(
             instruction: action == nil ? payload.instruction : "",
             action: action,
             language: payload.language,
             selection: payload.selection,
-            note: settings.includeNote ? payload.note : nil,
-            followUp: payload.followUp && hasConversation
+            note: settings.includeNote ? payload.note : nil
         )
-        let request = AskRequest(prompt: prompt.text, configuration: settings.configuration)
-        let startFresh = !payload.followUp && hasConversation
-        hasConversation = true
+        // Another provider knows nothing of what was said.
+        let isSameConversation = conversation == settings.provider
+        conversation = settings.provider
         let task = Task { [weak self, service] in
             await service.settingsApplied()
-            let provider = service.provider
-            if startFresh { await provider.resetConversation() }
-            let stream = await provider.ask(request)
+            let provider = service.providers.provider(for: settings.provider)
+            if payload.followUp, isSameConversation, let expiry = await provider.conversationExpiresAt {
+                // The note is left out only while the provider still remembers it.
+                prompt.followUp = expiry > .now
+            } else if !payload.followUp, isSameConversation {
+                await provider.resetConversation()
+            }
+            let stream = await provider.ask(AskRequest(prompt: prompt.text, configuration: settings.configuration))
             do {
                 for try await event in stream {
                     await self?.forward(event, requestId: requestId)
@@ -62,21 +66,21 @@ final class AIRunner {
             }
             self?.finished(requestId)
         }
-        current = (requestId, task)
+        current = (requestId, settings.provider, task)
         Log.app.info("ai request \(requestId, privacy: .public) sent (\(settings.provider.rawValue, privacy: .public))")
     }
 
     func cancel(requestId: String) {
-        guard current?.id == requestId else { return }
-        let provider = service.provider
+        guard let current, current.id == requestId else { return }
+        let provider = service.providers.provider(for: current.provider)
         Task { await provider.cancel() }
     }
 
     /// The panel closed: the next request starts a fresh conversation.
     func reset() {
-        guard hasConversation else { return }
-        hasConversation = false
-        let provider = service.provider
+        guard let holder = conversation else { return }
+        conversation = nil
+        let provider = service.providers.provider(for: holder)
         Task { await provider.resetConversation() }
     }
 

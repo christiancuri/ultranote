@@ -1153,6 +1153,22 @@
         }
       }
     },
+    "If you quit now, they will be lost." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you quit now, they will be lost."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se você sair agora, elas serão perdidas."
+          }
+        }
+      }
+    },
     "Image…" : {
       "localizations" : {
         "en" : {
@@ -1953,6 +1969,22 @@
         }
       }
     },
+    "Quit Anyway" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quit Anyway"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sair Mesmo Assim"
+          }
+        }
+      }
+    },
     "Quote" : {
       "localizations" : {
         "en" : {
@@ -2669,6 +2701,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não é possível desfazer."
+          }
+        }
+      }
+    },
+    "Your last changes to “%@” could not be saved." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your last changes to “%@” could not be saved."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível salvar suas últimas alterações em “%@”."
           }
         }
       }

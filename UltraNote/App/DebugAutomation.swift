@@ -30,6 +30,8 @@ import NotesCore
 /// - `theme` / `language` / `fontSize` / `folder` — change a setting (Settings window equivalents).
 /// - `copyMarkdown` — Edit → Copy as Markdown.
 /// - `aiOpenSettings` — what the Ask AI panel's "Open Settings" button does.
+/// - `quit` / `closeWindow` — ⌘Q / ⌘W on the main window; `clickAlert`, sent before them, presses
+///   the button titled `argument` in the app-modal alert that shows in the next seconds.
 ///
 ///     osascript -l JavaScript -e "ObjC.import('Foundation'); $.NSDistributedNotificationCenter.defaultCenter
 ///       .postNotificationNameObjectUserInfoDeliverImmediately('dev.christiancuri.ultranote.debug', 'cli',
@@ -70,13 +72,14 @@ enum DebugAutomation {
         case "purgeTrash":
             notes.purgeTrash()
         case "flush":
-            Task { await notes.flush() }
+            Task { if let error = await notes.flush() { notes.errorMessage = error.localizedDescription } }
         case "type":
             Task { await type(argument, model: model) }
         case "state":
             Task { await writeState(to: argument, model: model) }
         default:
-            if !runPhase3to5(command, argument: argument, model: model), !runFolders(command, argument: argument, model: model) {
+            if !runPhase3to5(command, argument: argument, model: model), !runFolders(command, argument: argument, model: model),
+               !runQuit(command, argument: argument, model: model) {
                 Log.app.error("debug automation: unknown command \(command, privacy: .public)")
             }
         }
@@ -122,8 +125,40 @@ enum DebugAutomation {
         return true
     }
 
+    /// Quitting and its alert. Returns false for an unknown command.
+    private static func runQuit(_ command: String, argument: String, model: AppModel) -> Bool {
+        switch command {
+        case "quit":
+            // From the run loop, as a menu does: the main queue must stay free to flush the note.
+            NSApp.perform(#selector(NSApplication.terminate(_:)), with: nil, afterDelay: 0)
+        case "closeWindow":
+            model.editor.webView.window?.performClose(nil)
+        case "clickAlert":
+            clickAlert(argument)
+        default:
+            return false
+        }
+        return true
+    }
+
     /// The last result of `export` or `command`, reported by `state`.
     private static var lastResult = ""
+
+    /// A timer, because no notification arrives while the alert runs its modal loop.
+    private static func clickAlert(_ title: String) {
+        let deadline = Date.now.addingTimeInterval(5)
+        let timer = Timer(timeInterval: 0.5, repeats: true) { timer in
+            if Date.now > deadline { timer.invalidate() }
+            MainActor.assumeIsolated {
+                var views = [NSApp.modalWindow?.contentView].compactMap { $0 }
+                while let view = views.popLast() {
+                    if let button = view as? NSButton, button.title == title { button.performClick(nil) }
+                    views += view.subviews
+                }
+            }
+        }
+        RunLoop.main.add(timer, forMode: .common)
+    }
 
     private static func pasteImage(_ path: String, model: AppModel) async {
         await model.notes.flushQueue()

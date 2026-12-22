@@ -1,0 +1,92 @@
+{
+  "about": "Trash entries: .trash/<unix seconds>-<random>/, with the original folder in .origin.",
+  "entryNames": [
+    {
+      "deletedAt": 1700000000,
+      "random": "ABCDEF12",
+      "name": "1700000000-abcdef12"
+    },
+    {
+      "deletedAt": 1700000000.9,
+      "random": "0a1b2c3d",
+      "name": "1700000000-0a1b2c3d"
+    },
+    {
+      "deletedAt": 0,
+      "random": "00000000",
+      "name": "0-00000000"
+    }
+  ],
+  "deletionDates": [
+    {
+      "name": "1700000000-abcdef12",
+      "seconds": 1700000000
+    },
+    {
+      "name": "1700000000",
+      "seconds": 1700000000
+    },
+    {
+      "name": "100-a-b",
+      "seconds": 100
+    },
+    {
+      "name": "manual",
+      "seconds": null
+    },
+    {
+      "name": "manual-1",
+      "seconds": null
+    },
+    {
+      "name": "12x-a",
+      "seconds": null
+    },
+    {
+      "name": "1.5-a",
+      "seconds": null
+    }
+  ],
+  "origins": [
+    {
+      "text": "",
+      "folder": ""
+    },
+    {
+      "text": "Work",
+      "folder": "Work"
+    },
+    {
+      "text": "Work/2026\n",
+      "folder": "Work/2026"
+    },
+    {
+      "text": " Work\r\n",
+      "folder": "Work"
+    },
+    {
+      "text": "A\u00e7\u00e3o/\u00e9",
+      "folder": "A\u00e7\u00e3o/\u00e9"
+    },
+    {
+      "text": "../out",
+      "folder": ""
+    },
+    {
+      "text": "Work/.trash",
+      "folder": ""
+    },
+    {
+      "text": "a//b",
+      "folder": ""
+    },
+    {
+      "text": "attachments",
+      "folder": ""
+    },
+    {
+      "text": "Work/Attachments",
+      "folder": ""
+    }
+  ]
+}

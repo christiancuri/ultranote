@@ -1,0 +1,197 @@
+{
+  "about": "Search over notes: case- and diacritic-insensitive terms, all of which must match.",
+  "notes": [
+    {
+      "id": "Groceries.md",
+      "markdown": "# Groceries\n\nMILK and eggs"
+    },
+    {
+      "id": "A\u00e7\u00e3o.md",
+      "markdown": "---\ntags: [work, Id\u00e9ias]\n---\n# A\u00e7\u00e3o\n\nPlano da semana"
+    },
+    {
+      "id": "NFD.md",
+      "markdown": "# Ac\u0327a\u0303o decomposed\n\nnothing"
+    },
+    {
+      "id": "Beta.md",
+      "markdown": "# Beta\n\nwork in progress"
+    },
+    {
+      "id": "World.md",
+      "markdown": "# Stra\u00dfe\n\n\u039f\u0394\u039f\u03a3 \u0130stanbul \ufb01n \u0439 s\u00f8ster \uac01 \u304b \u05e9\u05b8\u05c1\u05dc\u05d5\u05b9\u05dd"
+    }
+  ],
+  "queries": [
+    {
+      "query": "",
+      "ids": [
+        "Groceries.md",
+        "A\u00e7\u00e3o.md",
+        "NFD.md",
+        "Beta.md",
+        "World.md"
+      ]
+    },
+    {
+      "query": "  \t",
+      "ids": [
+        "Groceries.md",
+        "A\u00e7\u00e3o.md",
+        "NFD.md",
+        "Beta.md",
+        "World.md"
+      ]
+    },
+    {
+      "query": "acao",
+      "ids": [
+        "A\u00e7\u00e3o.md",
+        "NFD.md"
+      ]
+    },
+    {
+      "query": "A\u00c7\u00c3O",
+      "ids": [
+        "A\u00e7\u00e3o.md",
+        "NFD.md"
+      ]
+    },
+    {
+      "query": "ac\u0327a\u0303o",
+      "ids": [
+        "A\u00e7\u00e3o.md",
+        "NFD.md"
+      ]
+    },
+    {
+      "query": "milk",
+      "ids": [
+        "Groceries.md"
+      ]
+    },
+    {
+      "query": "PLANO SEMANA",
+      "ids": [
+        "A\u00e7\u00e3o.md"
+      ]
+    },
+    {
+      "query": "plano\u00a0semana",
+      "ids": [
+        "A\u00e7\u00e3o.md"
+      ]
+    },
+    {
+      "query": "milk plano",
+      "ids": []
+    },
+    {
+      "query": "work",
+      "ids": [
+        "A\u00e7\u00e3o.md",
+        "Beta.md"
+      ]
+    },
+    {
+      "query": "#work",
+      "ids": [
+        "A\u00e7\u00e3o.md"
+      ]
+    },
+    {
+      "query": "#WORK plano",
+      "ids": [
+        "A\u00e7\u00e3o.md"
+      ]
+    },
+    {
+      "query": "#ideias",
+      "ids": [
+        "A\u00e7\u00e3o.md"
+      ]
+    },
+    {
+      "query": "#ide",
+      "ids": [
+        "A\u00e7\u00e3o.md"
+      ]
+    },
+    {
+      "query": "#progress",
+      "ids": []
+    },
+    {
+      "query": "#",
+      "ids": [
+        "Groceries.md",
+        "A\u00e7\u00e3o.md",
+        "NFD.md",
+        "Beta.md",
+        "World.md"
+      ]
+    },
+    {
+      "query": "##",
+      "ids": [
+        "Groceries.md",
+        "A\u00e7\u00e3o.md",
+        "NFD.md",
+        "Beta.md",
+        "World.md"
+      ]
+    },
+    {
+      "query": "tags",
+      "ids": []
+    },
+    {
+      "query": "strasse",
+      "ids": [
+        "World.md"
+      ]
+    },
+    {
+      "query": "\u03bf\u03b4\u03bf\u03c2",
+      "ids": [
+        "World.md"
+      ]
+    },
+    {
+      "query": "istanbul",
+      "ids": [
+        "World.md"
+      ]
+    },
+    {
+      "query": "fin",
+      "ids": [
+        "World.md"
+      ]
+    },
+    {
+      "query": "\u0438",
+      "ids": [
+        "World.md"
+      ]
+    },
+    {
+      "query": "soster",
+      "ids": []
+    },
+    {
+      "query": "\uac00",
+      "ids": []
+    },
+    {
+      "query": "\u304c",
+      "ids": []
+    },
+    {
+      "query": "\u05e9\u05dc\u05d5\u05dd",
+      "ids": [
+        "World.md"
+      ]
+    }
+  ]
+}

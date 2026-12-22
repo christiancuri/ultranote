@@ -1,0 +1,210 @@
+{
+  "about" : "Shared by AgentKitTests (Swift) and UltraNote.Agents.Tests (C#). Expected values come from Swift: see Support/Vectors.swift.",
+  "cases" : [
+    {
+      "expected" : "**Answer:** 42",
+      "input" : "**Answer:** 42",
+      "name" : "bold stays"
+    },
+    {
+      "expected" : "use `ls` and `cd`",
+      "input" : "use `ls` and `cd`",
+      "name" : "inline code stays"
+    },
+    {
+      "expected" : "```swift\nlet x = 1\n```",
+      "input" : "```swift\nlet x = 1\n```",
+      "name" : "swift fence stays"
+    },
+    {
+      "expected" : "```mermaid\ngraph TD\nA-->B\n```",
+      "input" : "```mermaid\ngraph TD\nA-->B\n```",
+      "name" : "mermaid fence stays"
+    },
+    {
+      "expected" : "# Title\n\n- one",
+      "input" : "```markdown\n# Title\n\n- one\n```",
+      "name" : "markdown fence"
+    },
+    {
+      "expected" : "body",
+      "input" : "```md\nbody\n```",
+      "name" : "md fence"
+    },
+    {
+      "expected" : "body",
+      "input" : "``` GFM \nbody\n```",
+      "name" : "gfm fence, capitals and spaces"
+    },
+    {
+      "expected" : "line one\nline two",
+      "input" : "```\nline one\nline two\n```",
+      "name" : "bare fence"
+    },
+    {
+      "expected" : "```a```\nmid\n```b```",
+      "input" : "```a```\nmid\n```b```",
+      "name" : "fences on one line"
+    },
+    {
+      "expected" : "```markdown\nx\n```\n\n```markdown\ny\n```",
+      "input" : "```markdown\nx\n```\n\n```markdown\ny\n```",
+      "name" : "two fences"
+    },
+    {
+      "expected" : "code",
+      "input" : "```md\n\n    code\n\n```",
+      "name" : "fence keeps inner indentation"
+    },
+    {
+      "expected" : "```md```",
+      "input" : "```md```",
+      "name" : "fence without a newline"
+    },
+    {
+      "expected" : "``````",
+      "input" : "``````",
+      "name" : "six backticks"
+    },
+    {
+      "expected" : "`````",
+      "input" : "`````",
+      "name" : "five backticks"
+    },
+    {
+      "expected" : "```md\nbody",
+      "input" : "```md\nbody",
+      "name" : "open fence"
+    },
+    {
+      "expected" : "Better **text**.",
+      "input" : "Here is the improved text:\nBetter **text**.",
+      "name" : "preamble"
+    },
+    {
+      "expected" : "- a\n- b",
+      "input" : "Sure, here you go:\n\n- a\n- b",
+      "name" : "preamble and list"
+    },
+    {
+      "expected" : "# T",
+      "input" : "Here is the code:\n```markdown\n# T\n```",
+      "name" : "preamble and fence"
+    },
+    {
+      "expected" : "Ação",
+      "input" : "Aqui está o texto:\n\nAção",
+      "name" : "Portuguese preamble"
+    },
+    {
+      "expected" : "Ação",
+      "input" : "Aqui está o texto:\nAção",
+      "name" : "Portuguese preamble, decomposed"
+    },
+    {
+      "expected" : "- a",
+      "input" : "AQUI ESTÃO as ideias:\n- a",
+      "name" : "Portuguese plural"
+    },
+    {
+      "expected" : "Olá",
+      "input" : "Segue a tradução:\nOlá",
+      "name" : "segue"
+    },
+    {
+      "expected" : "Steps:\n1. one",
+      "input" : "Steps:\n1. one",
+      "name" : "not a preamble"
+    },
+    {
+      "expected" : "Here is the text\nx",
+      "input" : "Here is the text\nx",
+      "name" : "preamble without a colon"
+    },
+    {
+      "expected" : "x",
+      "input" : "Surely this matters:\nx",
+      "name" : "opener inside a longer word"
+    },
+    {
+      "expected" : "x",
+      "input" : "Here is ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé:\nx",
+      "name" : "preamble of 80 characters"
+    },
+    {
+      "expected" : "Here is éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé:\nx",
+      "input" : "Here is éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé:\nx",
+      "name" : "preamble of 81 characters"
+    },
+    {
+      "expected" : "x",
+      "input" : "Here is 👩🏽‍💻👩🏽‍💻👩🏽‍💻👩🏽‍💻👩🏽‍💻👩🏽‍💻👩🏽‍💻👩🏽‍💻👩🏽‍💻👩🏽‍💻👩🏽‍💻👩🏽‍💻👩🏽‍💻👩🏽‍💻👩🏽‍💻👩🏽‍💻👩🏽‍💻👩🏽‍💻👩🏽‍💻👩🏽‍💻:\nx",
+      "name" : "preamble long only in code units"
+    },
+    {
+      "expected" : "Here is the text:",
+      "input" : "Here is the text:",
+      "name" : "only a preamble"
+    },
+    {
+      "expected" : "Here is the text:",
+      "input" : "Here is the text:\n",
+      "name" : "only a preamble and a newline"
+    },
+    {
+      "expected" : "Here’s the text:\nx",
+      "input" : "Here’s the text:\nx",
+      "name" : "curly apostrophe"
+    },
+    {
+      "expected" : "x",
+      "input" : "here's the text:\nx",
+      "name" : "straight apostrophe"
+    },
+    {
+      "expected" : "plain text",
+      "input" : "  plain text  \n",
+      "name" : "outer blanks"
+    },
+    {
+      "expected" : "x",
+      "input" : "  ​x　",
+      "name" : "exotic blanks"
+    },
+    {
+      "expected" : "x",
+      "input" : "x",
+      "name" : "byte order mark stays"
+    },
+    {
+      "expected" : "- one\n- two",
+      "input" : "- one\n- two",
+      "name" : "list"
+    },
+    {
+      "expected" : "Here is the text:\r\nx",
+      "input" : "Here is the text:\r\nx",
+      "name" : "Windows line endings, preamble"
+    },
+    {
+      "expected" : "```md\r\nbody\r\n```",
+      "input" : "```md\r\nbody\r\n```",
+      "name" : "Windows line endings, fence"
+    },
+    {
+      "expected" : "body",
+      "input" : "```md\nbody\r\n```",
+      "name" : "mixed line endings, fence"
+    },
+    {
+      "expected" : "",
+      "input" : "",
+      "name" : "empty"
+    },
+    {
+      "expected" : "",
+      "input" : " \n\t ",
+      "name" : "blank"
+    }
+  ]
+}

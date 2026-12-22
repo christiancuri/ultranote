@@ -10,7 +10,7 @@ type Mermaid = (typeof import('mermaid'))['default']
 
 export type MermaidResult = { ok: true; svg: string } | { ok: false; message: string }
 
-const FONT_FAMILY = '-apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif'
+const FONT_FAMILY = '-apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif'
 
 let loading: Promise<Mermaid> | null = null
 let configuredTheme: ResolvedTheme | null = null

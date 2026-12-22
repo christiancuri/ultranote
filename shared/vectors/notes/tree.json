@@ -1,0 +1,259 @@
+{
+  "about": "Sidebar rows, two spaces per level. Notes keep the order they are given in.",
+  "trees": [
+    {
+      "notes": [
+        {
+          "id": "B.md"
+        },
+        {
+          "id": "A.md"
+        }
+      ],
+      "folders": [],
+      "rows": [
+        "B.md",
+        "A.md"
+      ]
+    },
+    {
+      "notes": [
+        {
+          "id": "Top.md"
+        },
+        {
+          "id": "Project.md"
+        },
+        {
+          "id": "Project/Child.md"
+        },
+        {
+          "id": "Work/Plan.md"
+        }
+      ],
+      "folders": [
+        "Project",
+        "Empty",
+        "Work"
+      ],
+      "rows": [
+        "folder:Empty",
+        "folder:Work",
+        "  Work/Plan.md",
+        "Top.md",
+        "Project.md",
+        "  Project/Child.md"
+      ]
+    },
+    {
+      "notes": [
+        {
+          "id": "A/B/C.md"
+        }
+      ],
+      "folders": [
+        "A",
+        "A/B"
+      ],
+      "rows": [
+        "folder:A",
+        "  folder:A/B",
+        "    A/B/C.md"
+      ]
+    },
+    {
+      "notes": [
+        {
+          "id": "project.md"
+        },
+        {
+          "id": "Project/Child.md"
+        }
+      ],
+      "folders": [
+        "Project"
+      ],
+      "rows": [
+        "project.md",
+        "  Project/Child.md"
+      ]
+    },
+    {
+      "notes": [
+        {
+          "id": "A\u00e7\u00e3o.md"
+        },
+        {
+          "id": "Ac\u0327a\u0303o/X.md"
+        }
+      ],
+      "folders": [
+        "Ac\u0327a\u0303o"
+      ],
+      "rows": [
+        "A\u00e7\u00e3o.md",
+        "  Ac\u0327a\u0303o/X.md"
+      ]
+    },
+    {
+      "notes": [],
+      "folders": [
+        "file 10",
+        "file 2",
+        "File 1",
+        "b",
+        "A",
+        "a",
+        "\u00c9",
+        "e",
+        "f",
+        "Zed",
+        "a b",
+        "ab",
+        "_x",
+        "(z)",
+        "10",
+        "2"
+      ],
+      "rows": [
+        "folder:_x",
+        "folder:(z)",
+        "folder:2",
+        "folder:10",
+        "folder:a",
+        "folder:A",
+        "folder:a b",
+        "folder:ab",
+        "folder:b",
+        "folder:e",
+        "folder:\u00c9",
+        "folder:f",
+        "folder:File 1",
+        "folder:file 2",
+        "folder:file 10",
+        "folder:Zed"
+      ]
+    }
+  ],
+  "tags": [
+    {
+      "notes": [
+        {
+          "id": "A.md",
+          "tags": [
+            "work",
+            "Ideas"
+          ]
+        },
+        {
+          "id": "B.md",
+          "tags": [
+            "Work",
+            "file 10"
+          ]
+        },
+        {
+          "id": "C.md",
+          "tags": [
+            "file 2",
+            "\u00e9"
+          ]
+        }
+      ],
+      "tags": [
+        "\u00e9",
+        "file 2",
+        "file 10",
+        "Ideas",
+        "work"
+      ]
+    }
+  ],
+  "tagged": [
+    {
+      "notes": [
+        {
+          "id": "A.md",
+          "tags": [
+            "work"
+          ]
+        },
+        {
+          "id": "B.md",
+          "tags": [
+            "Work"
+          ]
+        },
+        {
+          "id": "C.md",
+          "tags": [
+            "working"
+          ]
+        }
+      ],
+      "tag": "WORK",
+      "ids": [
+        "A.md",
+        "B.md"
+      ]
+    },
+    {
+      "notes": [
+        {
+          "id": "A.md",
+          "tags": [
+            "a\u00e7\u00e3o"
+          ]
+        },
+        {
+          "id": "B.md",
+          "tags": [
+            "acao"
+          ]
+        }
+      ],
+      "tag": "AC\u0327A\u0303O",
+      "ids": [
+        "A.md"
+      ]
+    }
+  ],
+  "remap": [
+    {
+      "id": "Project.md",
+      "from": "Project",
+      "to": "Work/Project",
+      "result": "Work/Project.md"
+    },
+    {
+      "id": "Project/Child.md",
+      "from": "Project.md",
+      "to": "Work/Project.md",
+      "result": "Work/Project/Child.md"
+    },
+    {
+      "id": "Projects/X.md",
+      "from": "Project",
+      "to": "Other",
+      "result": "Projects/X.md"
+    },
+    {
+      "id": "Work",
+      "from": "Work",
+      "to": "Jobs",
+      "result": "Jobs"
+    },
+    {
+      "id": "work/a.md",
+      "from": "Work",
+      "to": "Jobs",
+      "result": "Jobs/a.md"
+    },
+    {
+      "id": "A.md",
+      "from": "",
+      "to": "B",
+      "result": "A.md"
+    }
+  ]
+}

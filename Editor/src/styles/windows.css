@@ -1,0 +1,23 @@
+/*
+ * What only the Windows app needs. Every rule names the platform, so the Mac's pages are not touched.
+ */
+
+/* The match of "Find in note": while its text field has the focus, the page's own selection does not show. */
+:root[data-platform='windows']::highlight(find) {
+  color: #1b1b1d;
+  background-color: #ffd54a;
+}
+
+@media print {
+  /*
+   * Chromium parts a table right after its header row: keep the header with the next row, and a short table whole.
+   * Not a long one: it would leave the rest of the page before it empty, and part anyway when it is taller than a page.
+   */
+  :root[data-platform='windows'] .note table:not(:has(tr:nth-child(13))) {
+    break-inside: avoid;
+  }
+
+  :root[data-platform='windows'] .note tr:first-child {
+    break-after: avoid;
+  }
+}

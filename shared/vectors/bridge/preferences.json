@@ -1,0 +1,24 @@
+{
+  "about": "`preferences`: stored values (UserDefaults on macOS, settings.json on Windows) and what is read from them; null retention means never. `languages`: the language shown for a choice and the system's preferred languages.",
+  "preferences": [
+    { "name": "nothing stored", "stored": {}, "read": { "theme": "system", "fontSize": 16, "language": "system", "trashRetentionDays": 30 } },
+    { "name": "everything stored", "stored": { "theme": "dark", "editorFontSize": 18, "interfaceLanguage": "pt-BR", "trashRetentionDays": 90 }, "read": { "theme": "dark", "fontSize": 18, "language": "pt-BR", "trashRetentionDays": 90 } },
+    { "name": "unknown names", "stored": { "theme": "sepia", "interfaceLanguage": "klingon" }, "read": { "theme": "system", "fontSize": 16, "language": "system", "trashRetentionDays": 30 } },
+    { "name": "other types", "stored": { "theme": 1, "editorFontSize": "big", "interfaceLanguage": 2, "trashRetentionDays": "soon" }, "read": { "theme": "system", "fontSize": 16, "language": "system", "trashRetentionDays": 30 } },
+    { "name": "font size above the range", "stored": { "editorFontSize": 99 }, "read": { "theme": "system", "fontSize": 24, "language": "system", "trashRetentionDays": 30 } },
+    { "name": "font size below the range", "stored": { "editorFontSize": 2 }, "read": { "theme": "system", "fontSize": 12, "language": "system", "trashRetentionDays": 30 } },
+    { "name": "font size is rounded", "stored": { "editorFontSize": 16.5 }, "read": { "theme": "system", "fontSize": 17, "language": "system", "trashRetentionDays": 30 } },
+    { "name": "never empty the Trash", "stored": { "trashRetentionDays": 0 }, "read": { "theme": "system", "fontSize": 16, "language": "system", "trashRetentionDays": null } },
+    { "name": "negative retention", "stored": { "trashRetentionDays": -3 }, "read": { "theme": "system", "fontSize": 16, "language": "system", "trashRetentionDays": 30 } },
+    { "name": "absurd retention", "stored": { "trashRetentionDays": 100000 }, "read": { "theme": "system", "fontSize": 16, "language": "system", "trashRetentionDays": 30 } }
+  ],
+  "languages": [
+    { "choice": "system", "preferred": ["pt-PT", "en-US"], "shown": "pt-BR" },
+    { "choice": "system", "preferred": ["fr-FR", "en-GB"], "shown": "en" },
+    { "choice": "system", "preferred": ["fr-FR", "pt-BR", "en-US"], "shown": "pt-BR" },
+    { "choice": "system", "preferred": ["de-DE"], "shown": "en" },
+    { "choice": "system", "preferred": [], "shown": "en" },
+    { "choice": "en", "preferred": ["pt-BR"], "shown": "en" },
+    { "choice": "pt-BR", "preferred": ["en-US"], "shown": "pt-BR" }
+  ]
+}

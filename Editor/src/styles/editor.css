@@ -5,12 +5,16 @@
  * light in export mode. Menus and popovers live in menus.css.
  */
 
+@import './windows.css';
+
 :root {
   color-scheme: light dark;
 
   --font-size: 16px;
-  --font-body: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-body:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI Variable', 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-mono:
+    ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Monaco, 'Cascadia Code', Consolas, monospace;
   --line-height: 1.65;
   --content-width: 760px;
   --gutter: 32px;
@@ -74,6 +78,17 @@ body {
 
 ::selection {
   background: var(--selection);
+}
+
+/* Windows: classic scroll bars take space and are wide and gray; keep them thin and themed. */
+:root[data-platform='windows'] {
+  scrollbar-width: thin;
+  scrollbar-color: light-dark(#c2c2be, #55555a) transparent;
+}
+
+/* An export is exactly as wide as its view: a scroll bar would take its space. */
+:root[data-platform='windows'][data-mode='export'] {
+  scrollbar-width: none;
 }
 
 /* ------------------------------------------------------------------------- */
@@ -561,6 +576,11 @@ body {
     min-height: 0;
     margin: 0;
     padding: 0;
+  }
+
+  /* Chromium clips at the edge of the page area, which can fall inside the last pixel: keep right borders. */
+  :root[data-platform='windows'][data-mode='export'] .note {
+    padding-right: 1px;
   }
 
   .note .tableWrapper {

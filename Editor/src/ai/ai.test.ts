@@ -5,6 +5,8 @@
  */
 import { Editor } from '@tiptap/core'
 import { TextSelection } from '@tiptap/pm/state'
+import { createElement } from 'react'
+import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { createBridge, type Bridge, type Host, type OutgoingMessages } from '../bridge'
@@ -13,7 +15,7 @@ import { createExtensions } from '../editor/extensions'
 import { availableSlashItems, filterSlashItems } from '../editor/slash/items'
 import { serializeMarkdown } from '../markdown'
 import { insertAnswer, renderAnswer, selectionMarkdown } from './content'
-import { cycleFocus } from './AskAIPanel'
+import { AskAIPanel, cycleFocus } from './AskAIPanel'
 import { FORMAT_MENU_KEY, getAIRange, panelHost, setAIRange, TABLE_MENU_KEY } from './highlight'
 import {
   applyEvent,
@@ -288,6 +290,42 @@ describe('bridge and entry points', () => {
     metas.length = 0
     expect(openAskAI(editor)).toBe(true)
     expect(metas).toContainEqual(['hide', 'hide'])
+  })
+})
+
+describe('another note while the panel is open', () => {
+  /** Lets React render, and run the effects of what it mounted and unmounted. */
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 20))
+
+  it.each([
+    ['later', true],
+    ['at once', false],
+  ])('setNote closes the panel, and opening it again (%s) works', async (_when, waits) => {
+    mount('First note.\n')
+    Element.prototype.scrollIntoView ??= () => undefined
+    const host: Host = { native: false, post: () => Promise.resolve(null) }
+    const root = createRoot(document.body.appendChild(document.createElement('div')))
+    root.render(createElement(AskAIPanel, { editor, host }))
+    await bridge.api.setAIState({ enabled: true, providerName: 'Claude Code' })
+    const store = aiStore(editor)
+    expect(openAskAI(editor)).toBe(true)
+    await settle()
+    expect(panelHost(editor).querySelector('textarea')).not.toBeNull()
+
+    void bridge.api.setNote({ noteId: 'other', markdown: 'Second note.\n' })
+    expect(store.getSnapshot()).toMatchObject({ open: false, session: IDLE_SESSION })
+    if (waits) await settle()
+
+    const from = find('note')
+    select(from, from + 4)
+    expect(openAskAI(editor)).toBe(true)
+    await settle()
+    expect(getAIRange(editor.state)).toEqual({ from, to: from + 4 })
+    expect(panelHost(editor).isConnected).toBe(true)
+    expect(panelHost(editor).querySelector('textarea')).not.toBeNull()
+    expect(markdown()).toBe('Second note.\n')
+    root.unmount()
+    await settle()
   })
 })
 

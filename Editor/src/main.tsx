@@ -4,6 +4,7 @@ import { initAppearance, lockLightTheme } from './appearance'
 import type { Bridge } from './bridge'
 import { Editor } from './editor/Editor'
 import type { EditorMode } from './editor/extensions'
+import { markPlatform } from './platform'
 import './styles/editor.css'
 import './styles/menus.css'
 import './styles/ai.css'
@@ -11,6 +12,7 @@ import './styles/ai.css'
 const mode: EditorMode = new URLSearchParams(window.location.search).get('mode') === 'export' ? 'export' : 'edit'
 
 document.documentElement.dataset.mode = mode
+markPlatform()
 initAppearance()
 if (mode === 'export') lockLightTheme()
 

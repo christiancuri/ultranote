@@ -37,6 +37,10 @@ final class AppModel {
     /// SwiftUI's `openSettings`, handed over by the main window (the only reliable way to
     /// open the Settings scene from code; `showSettingsWindow:` is ignored outside menus).
     @ObservationIgnored var openSettingsWindow: (() -> Void)?
+    /// SwiftUI's `openWindow` for the main window, handed over the same way.
+    @ObservationIgnored var openMainWindow: (() -> Void)?
+    /// Quitting: saving the open note, or asking whether to quit without it.
+    @ObservationIgnored var isQuitting = false
 
     init() {
         editorResources = EditorResourceResolver(editorRoot: Self.editorRoot)
@@ -114,10 +118,15 @@ final class AppModel {
         }
     }
 
-    /// Serves attachments from, and opens, the current notes folder.
+    /// Opens the current notes folder and serves attachments from it, once the open note is saved.
     private func useNotesFolder() {
-        editor.resources = resources
-        notes.switchFolder(to: notesFolder)
+        notes.switchFolder(to: notesFolder) {
+            self.editor.resources = self.resources
+        } onFailure: {
+            // Still in the previous folder: Settings has to say so.
+            let folder = self.notes.folder
+            self.updatePreferences { $0.notesFolder = folder == NoteStore.defaultFolder.standardizedFileURL ? nil : folder }
+        }
     }
 
     /// Loads the editor, then opens the notes folder and the last open note.

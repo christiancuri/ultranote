@@ -44,11 +44,8 @@ public enum MarkdownExport {
         return .folder(destination, markdownFile: markdownFile, copied: copied, missing: missing)
     }
 
-    /// A file name for exports: the title without characters Finder or other systems reject.
+    /// A file name for exports, valid on macOS and Windows: the rule of the notes' own files.
     public static func safeName(_ title: String) -> String {
-        let forbidden = CharacterSet(charactersIn: "/\\:").union(.controlCharacters).union(.newlines)
-        let cleaned = title.unicodeScalars.map { forbidden.contains($0) ? "-" : String($0) }.joined()
-            .trimmingCharacters(in: CharacterSet.whitespaces.union(CharacterSet(charactersIn: ".")))
-        return cleaned.isEmpty ? "Untitled" : String(cleaned.prefix(120))
+        NoteFileName.base(for: title)
     }
 }

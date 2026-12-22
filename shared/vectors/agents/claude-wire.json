@@ -1,0 +1,856 @@
+{
+  "about" : "Shared by AgentKitTests (Swift) and UltraNote.Agents.Tests (C#). Expected values come from Swift: see Support/Vectors.swift.",
+  "arguments" : [
+    {
+      "effort" : "low",
+      "expected" : [
+        "-p",
+        "--output-format",
+        "stream-json",
+        "--verbose",
+        "--include-partial-messages",
+        "--input-format",
+        "stream-json",
+        "--no-session-persistence",
+        "--model",
+        "haiku",
+        "--effort",
+        "low",
+        "--system-prompt",
+        "PROMPT",
+        "--tools",
+        "",
+        "--safe-mode",
+        "--setting-sources",
+        "",
+        "--strict-mcp-config",
+        "--disable-slash-commands",
+        "--permission-mode",
+        "dontAsk",
+        "--permission-prompts",
+        "none",
+        "--restricted"
+      ],
+      "model" : "haiku",
+      "name" : "effort"
+    },
+    {
+      "expected" : [
+        "-p",
+        "--output-format",
+        "stream-json",
+        "--verbose",
+        "--include-partial-messages",
+        "--input-format",
+        "stream-json",
+        "--no-session-persistence",
+        "--model",
+        "sonnet",
+        "--system-prompt",
+        "PROMPT",
+        "--tools",
+        "",
+        "--safe-mode",
+        "--setting-sources",
+        "",
+        "--strict-mcp-config",
+        "--disable-slash-commands",
+        "--permission-mode",
+        "dontAsk",
+        "--permission-prompts",
+        "none",
+        "--restricted"
+      ],
+      "model" : "sonnet",
+      "name" : "default effort"
+    }
+  ],
+  "errors" : [
+    {
+      "expected" : {
+        "code" : "notLoggedIn"
+      },
+      "lines" : [
+        "{\"type\": \"assistant\", \"error\": \"authentication_failed\"}",
+        "{\"type\": \"result\", \"is_error\": true, \"result\": \"x\"}"
+      ],
+      "name" : "authentication"
+    },
+    {
+      "expected" : {
+        "code" : "notLoggedIn"
+      },
+      "lines" : [
+        "{\"type\": \"assistant\", \"error\": \"oauth_org_not_allowed\"}",
+        "{\"type\": \"result\", \"is_error\": true}"
+      ],
+      "name" : "organisation"
+    },
+    {
+      "expected" : {
+        "code" : "modelUnavailable"
+      },
+      "lines" : [
+        "{\"type\": \"assistant\", \"error\": \"model_not_found\"}",
+        "{\"type\": \"result\", \"is_error\": true}"
+      ],
+      "name" : "model"
+    },
+    {
+      "expected" : {
+        "code" : "usageLimit",
+        "resetsAt" : 1795024200
+      },
+      "lines" : [
+        "{\"type\": \"rate_limit_event\", \"rate_limit_info\": {\"status\": \"rejected\", \"resetsAt\": 1795024200}}",
+        "{\"type\": \"assistant\", \"error\": \"rate_limit\"}",
+        "{\"type\": \"result\", \"is_error\": true}"
+      ],
+      "name" : "rate limit"
+    },
+    {
+      "expected" : {
+        "code" : "usageLimit"
+      },
+      "lines" : [
+        "{\"type\": \"assistant\", \"error\": \"rate_limit\"}",
+        "{\"type\": \"result\", \"is_error\": true}"
+      ],
+      "name" : "rate limit without a time"
+    },
+    {
+      "expected" : {
+        "code" : "notLoggedIn"
+      },
+      "lines" : [
+        "{\"type\": \"result\", \"is_error\": true, \"api_error_status\": 401}"
+      ],
+      "name" : "status 401"
+    },
+    {
+      "expected" : {
+        "code" : "notLoggedIn"
+      },
+      "lines" : [
+        "{\"type\": \"result\", \"is_error\": true, \"api_error_status\": 403}"
+      ],
+      "name" : "status 403"
+    },
+    {
+      "expected" : {
+        "code" : "modelUnavailable"
+      },
+      "lines" : [
+        "{\"type\": \"result\", \"is_error\": true, \"api_error_status\": 404}"
+      ],
+      "name" : "status 404"
+    },
+    {
+      "expected" : {
+        "code" : "usageLimit"
+      },
+      "lines" : [
+        "{\"type\": \"result\", \"is_error\": true, \"api_error_status\": 429}"
+      ],
+      "name" : "status 429"
+    },
+    {
+      "expected" : {
+        "code" : "usageLimit",
+        "resetsAt" : 1795024200
+      },
+      "lines" : [
+        "{\"type\": \"rate_limit_event\", \"rate_limit_info\": {\"status\": \"rejected\", \"resetsAt\": 1795024200}}",
+        "{\"type\": \"result\", \"is_error\": true, \"result\": \"x\"}"
+      ],
+      "name" : "blocked window"
+    },
+    {
+      "expected" : {
+        "code" : "other",
+        "detail" : "Something odd"
+      },
+      "lines" : [
+        "{\"type\": \"rate_limit_event\", \"rate_limit_info\": {\"status\": \"rejected\", \"isUsingOverage\": true}}",
+        "{\"type\": \"result\", \"is_error\": true, \"result\": \" Something odd \\n\"}"
+      ],
+      "name" : "overage does not block"
+    },
+    {
+      "expected" : {
+        "code" : "notLoggedIn"
+      },
+      "lines" : [
+        "{\"type\": \"result\", \"is_error\": true, \"result\": \"Not Logged In · Please run /LOGIN\"}"
+      ],
+      "name" : "login in the message"
+    },
+    {
+      "expected" : {
+        "code" : "other",
+        "detail" : "busy"
+      },
+      "lines" : [
+        "{\"type\": \"assistant\", \"error\": \"overloaded\"}",
+        "{\"type\": \"result\", \"is_error\": true, \"result\": \"busy\", \"api_error_status\": 529}"
+      ],
+      "name" : "other code falls through"
+    },
+    {
+      "expected" : {
+        "code" : "other",
+        "detail" : "Claude Code returned an error."
+      },
+      "lines" : [
+        "{\"type\": \"result\", \"is_error\": true}"
+      ],
+      "name" : "no message"
+    },
+    {
+      "expected" : {
+        "code" : "other",
+        "detail" : "é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻"
+      },
+      "lines" : [
+        "{\"type\": \"result\", \"is_error\": true, \"result\": \"é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻é👩🏽‍💻\"}"
+      ],
+      "name" : "long message"
+    }
+  ],
+  "messages" : [
+    {
+      "expected" : {
+        "kind" : "textDelta",
+        "text" : "Olá, ação 👩🏽‍💻 漢字"
+      },
+      "line" : "{\"type\": \"stream_event\", \"event\": {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"Olá, ação 👩🏽‍💻 漢字\"}}}",
+      "name" : "text delta"
+    },
+    {
+      "expected" : {
+        "kind" : "textDelta",
+        "text" : "ação\n😀 \"q\" /"
+      },
+      "line" : "{\"type\":\"stream_event\",\"event\":{\"type\":\"content_block_delta\",\"delta\":{\"type\":\"text_delta\",\"text\":\"a\\u00e7\\u00e3o\\n\\ud83d\\ude00 \\\"q\\\" \\/\"}}}",
+      "name" : "text delta with escapes"
+    },
+    {
+      "expected" : {
+        "kind" : "ignored"
+      },
+      "line" : "{\"type\": \"stream_event\", \"event\": {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"\"}}}",
+      "name" : "empty text delta"
+    },
+    {
+      "expected" : {
+        "kind" : "ignored"
+      },
+      "line" : "{\"type\":\"stream_event\",\"event\":{\"type\":\"content_block_delta\",\"delta\":{\"type\":\"text_delta\",\"text\":\"\\ud83d\"}}}",
+      "name" : "half a surrogate pair"
+    },
+    {
+      "expected" : {
+        "kind" : "activity"
+      },
+      "line" : "{\"type\": \"stream_event\", \"event\": {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"thinking_delta\", \"thinking\": \"x\"}}}",
+      "name" : "thinking delta"
+    },
+    {
+      "expected" : {
+        "kind" : "activity"
+      },
+      "line" : "{\"type\": \"stream_event\", \"event\": {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"signature_delta\", \"signature\": \"x\"}}}",
+      "name" : "signature delta"
+    },
+    {
+      "expected" : {
+        "kind" : "activity"
+      },
+      "line" : "{\"type\": \"stream_event\", \"event\": {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"input_json_delta\", \"partial_json\": \"{\"}}}",
+      "name" : "tool input delta"
+    },
+    {
+      "expected" : {
+        "kind" : "ignored"
+      },
+      "line" : "{\"type\": \"stream_event\", \"event\": {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"citations_delta\"}}}",
+      "name" : "unknown delta"
+    },
+    {
+      "expected" : {
+        "kind" : "ignored"
+      },
+      "line" : "{\"type\": \"stream_event\", \"event\": {\"type\": \"content_block_start\", \"content_block\": {\"type\": \"text\", \"text\": \"\"}}}",
+      "name" : "text block start"
+    },
+    {
+      "expected" : {
+        "kind" : "activity"
+      },
+      "line" : "{\"type\": \"stream_event\", \"event\": {\"type\": \"content_block_start\", \"content_block\": {\"type\": \"thinking\"}}}",
+      "name" : "thinking block start"
+    },
+    {
+      "expected" : {
+        "kind" : "activity"
+      },
+      "line" : "{\"type\": \"stream_event\", \"event\": {\"type\": \"content_block_start\"}}",
+      "name" : "block start without a block"
+    },
+    {
+      "expected" : {
+        "kind" : "ignored"
+      },
+      "line" : "{\"type\": \"stream_event\", \"event\": {\"type\": \"message_stop\"}}",
+      "name" : "message stop"
+    },
+    {
+      "expected" : {
+        "kind" : "ignored"
+      },
+      "line" : "{\"type\": \"stream_event\"}",
+      "name" : "stream event without an event"
+    },
+    {
+      "expected" : {
+        "kind" : "ignored"
+      },
+      "line" : "{\"type\": \"assistant\", \"message\": {\"content\": [{\"type\": \"text\", \"text\": \"x\"}]}}",
+      "name" : "assistant message"
+    },
+    {
+      "expected" : {
+        "code" : "authentication_failed",
+        "kind" : "assistantError",
+        "status" : 401
+      },
+      "line" : "{\"type\": \"assistant\", \"error\": \"authentication_failed\", \"api_error_status\": 401}",
+      "name" : "assistant error"
+    },
+    {
+      "expected" : {
+        "code" : "rate_limit",
+        "kind" : "assistantError"
+      },
+      "line" : "{\"type\": \"assistant\", \"error\": \"rate_limit\"}",
+      "name" : "assistant error without status"
+    },
+    {
+      "expected" : {
+        "kind" : "ignored"
+      },
+      "line" : "{\"type\": \"assistant\", \"error\": \"\"}",
+      "name" : "assistant empty error"
+    },
+    {
+      "expected" : {
+        "kind" : "toolResult"
+      },
+      "line" : "{\"type\": \"user\", \"message\": {\"content\": [{\"type\": \"text\"}, {\"type\": \"tool_result\", \"content\": \"x\"}]}}",
+      "name" : "tool result"
+    },
+    {
+      "expected" : {
+        "kind" : "ignored"
+      },
+      "line" : "{\"type\": \"user\", \"message\": {\"role\": \"user\", \"content\": \"x\"}, \"isReplay\": true}",
+      "name" : "replayed user text"
+    },
+    {
+      "expected" : {
+        "kind" : "ignored"
+      },
+      "line" : "{\"type\": \"system\", \"subtype\": \"init\", \"tools\": []}",
+      "name" : "init"
+    },
+    {
+      "expected" : {
+        "kind" : "activity"
+      },
+      "line" : "{\"type\": \"system\", \"subtype\": \"thinking_tokens\", \"estimated_tokens\": 5}",
+      "name" : "thinking tokens"
+    },
+    {
+      "expected" : {
+        "attempt" : 2,
+        "kind" : "apiRetry",
+        "status" : 529
+      },
+      "line" : "{\"type\": \"system\", \"subtype\": \"api_retry\", \"attempt\": 2, \"error_status\": 529}",
+      "name" : "api retry"
+    },
+    {
+      "expected" : {
+        "attempt" : 2,
+        "kind" : "apiRetry"
+      },
+      "line" : "{\"type\": \"system\", \"subtype\": \"api_retry\", \"attempt\": 2.0, \"error_status\": null}",
+      "name" : "api retry with odd values"
+    },
+    {
+      "expected" : {
+        "blocksRequests" : false,
+        "kind" : "rateLimit",
+        "resetsAt" : 1795024200,
+        "status" : "allowed",
+        "usingOverage" : false
+      },
+      "line" : "{\"type\": \"rate_limit_event\", \"rate_limit_info\": {\"status\": \"allowed\", \"resetsAt\": 1795024200}}",
+      "name" : "rate limit allowed"
+    },
+    {
+      "expected" : {
+        "blocksRequests" : true,
+        "kind" : "rateLimit",
+        "resetsAt" : 1795024200.5,
+        "status" : "rejected",
+        "usingOverage" : false
+      },
+      "line" : "{\"type\": \"rate_limit_event\", \"rate_limit_info\": {\"status\": \"rejected\", \"resetsAt\": 1795024200.5, \"isUsingOverage\": false}}",
+      "name" : "rate limit rejected"
+    },
+    {
+      "expected" : {
+        "blocksRequests" : false,
+        "kind" : "rateLimit",
+        "status" : "rejected",
+        "usingOverage" : true
+      },
+      "line" : "{\"type\": \"rate_limit_event\", \"rate_limit_info\": {\"status\": \"rejected\", \"isUsingOverage\": true}}",
+      "name" : "rate limit rejected with overage"
+    },
+    {
+      "expected" : {
+        "blocksRequests" : false,
+        "kind" : "rateLimit",
+        "status" : "allowed",
+        "usingOverage" : false
+      },
+      "line" : "{\"type\": \"rate_limit_event\"}",
+      "name" : "rate limit without info"
+    },
+    {
+      "expected" : {
+        "isError" : false,
+        "kind" : "result",
+        "text" : "**Olá**\n",
+        "wasAborted" : false
+      },
+      "line" : "{\"type\": \"result\", \"subtype\": \"success\", \"is_error\": false, \"result\": \"**Olá**\\n\"}",
+      "name" : "result"
+    },
+    {
+      "expected" : {
+        "isError" : true,
+        "kind" : "result",
+        "terminalReason" : "aborted_streaming",
+        "wasAborted" : true
+      },
+      "line" : "{\"type\": \"result\", \"is_error\": true, \"terminal_reason\": \"aborted_streaming\"}",
+      "name" : "result aborted"
+    },
+    {
+      "expected" : {
+        "apiErrorStatus" : 404,
+        "isError" : true,
+        "kind" : "result",
+        "terminalReason" : "api_error",
+        "text" : "No",
+        "wasAborted" : false
+      },
+      "line" : "{\"type\": \"result\", \"is_error\": true, \"result\": \"No\", \"api_error_status\": 404, \"terminal_reason\": \"api_error\"}",
+      "name" : "result with api error"
+    },
+    {
+      "expected" : {
+        "isError" : false,
+        "kind" : "result",
+        "wasAborted" : false
+      },
+      "line" : "{\"type\": \"result\"}",
+      "name" : "result bare"
+    },
+    {
+      "expected" : {
+        "isError" : false,
+        "kind" : "result",
+        "wasAborted" : false
+      },
+      "line" : "{\"type\": \"result\", \"is_error\": 1, \"result\": 3}",
+      "name" : "result with a number for a flag"
+    },
+    {
+      "expected" : {
+        "id" : "un-1",
+        "kind" : "controlResponse",
+        "response" : {
+          "still_queued" : [
+
+          ]
+        },
+        "success" : true
+      },
+      "line" : "{\"type\": \"control_response\", \"response\": {\"subtype\": \"success\", \"request_id\": \"un-1\", \"response\": {\"still_queued\": []}}}",
+      "name" : "control success"
+    },
+    {
+      "expected" : {
+        "error" : "no",
+        "id" : "un-2",
+        "kind" : "controlResponse",
+        "success" : false
+      },
+      "line" : "{\"type\": \"control_response\", \"response\": {\"subtype\": \"error\", \"request_id\": \"un-2\", \"error\": \"no\"}}",
+      "name" : "control error"
+    },
+    {
+      "expected" : {
+        "kind" : "ignored"
+      },
+      "line" : "{\"type\": \"control_response\", \"response\": {\"subtype\": \"success\"}}",
+      "name" : "control without id"
+    },
+    {
+      "expected" : {
+        "kind" : "ignored"
+      },
+      "line" : "{\"type\": \"telemetry\"}",
+      "name" : "unknown type"
+    },
+    {
+      "expected" : {
+        "kind" : "ignored"
+      },
+      "line" : "{\"a\": 1}",
+      "name" : "no type"
+    },
+    {
+      "expected" : {
+        "kind" : "ignored"
+      },
+      "line" : "[1]",
+      "name" : "array"
+    },
+    {
+      "expected" : {
+        "kind" : "ignored"
+      },
+      "line" : "not json",
+      "name" : "text"
+    },
+    {
+      "expected" : {
+        "kind" : "ignored"
+      },
+      "line" : "{\"type\":\"result\"",
+      "name" : "cut line"
+    },
+    {
+      "expected" : {
+        "kind" : "ignored"
+      },
+      "line" : "",
+      "name" : "empty"
+    },
+    {
+      "expected" : {
+        "isError" : false,
+        "kind" : "result",
+        "text" : "a",
+        "wasAborted" : false
+      },
+      "line" : "{\"type\":\"result\",\"is_error\":false,\"result\":\"a\",\"result\":\"b\"}",
+      "name" : "duplicate key: the parsers must agree"
+    }
+  ],
+  "models" : [
+    {
+      "expected" : [
+        {
+          "description" : "Opus 5.5 · Best for everyday, complex tasks",
+          "displayName" : "Default (recommended)",
+          "efforts" : [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "id" : "default",
+          "isDefault" : true,
+          "supportsFast" : true
+        },
+        {
+          "description" : "For complex work and everyday tasks",
+          "displayName" : "Opus 5.5",
+          "efforts" : [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "id" : "opus",
+          "isDefault" : false,
+          "supportsFast" : true
+        },
+        {
+          "description" : "For your toughest challenges",
+          "displayName" : "Fable 5.2",
+          "efforts" : [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "id" : "fable",
+          "isDefault" : false,
+          "supportsFast" : true
+        },
+        {
+          "description" : "Most efficient for simpler tasks",
+          "displayName" : "Sonnet 5.5",
+          "efforts" : [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "id" : "sonnet",
+          "isDefault" : false,
+          "supportsFast" : false
+        },
+        {
+          "description" : "Fastest for quick answers",
+          "displayName" : "Haiku 5.5",
+          "efforts" : [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "id" : "haiku",
+          "isDefault" : false,
+          "supportsFast" : false
+        },
+        {
+          "description" : "Most capable for your hardest and longest-running tasks",
+          "displayName" : "Fable 5.1",
+          "efforts" : [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "id" : "claude-fable-5-1",
+          "isDefault" : false,
+          "supportsFast" : false
+        },
+        {
+          "description" : "Fastest for quick answers",
+          "displayName" : "Haiku 4.5",
+          "efforts" : [
+
+          ],
+          "id" : "claude-haiku-4-5-20251001",
+          "isDefault" : false,
+          "supportsFast" : false
+        },
+        {
+          "description" : "Efficient for routine tasks",
+          "displayName" : "Sonnet 5",
+          "efforts" : [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "id" : "claude-sonnet-5",
+          "isDefault" : false,
+          "supportsFast" : false
+        },
+        {
+          "description" : "Best for everyday, complex tasks",
+          "displayName" : "Opus 5",
+          "efforts" : [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "id" : "claude-opus-5",
+          "isDefault" : false,
+          "supportsFast" : true
+        },
+        {
+          "description" : "Most capable for your hardest and longest-running tasks",
+          "displayName" : "Fable 5",
+          "efforts" : [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "id" : "claude-fable-5",
+          "isDefault" : false,
+          "supportsFast" : false
+        },
+        {
+          "description" : "Best for everyday, complex tasks",
+          "displayName" : "Opus 4.8",
+          "efforts" : [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "id" : "claude-opus-4-8",
+          "isDefault" : false,
+          "supportsFast" : true
+        },
+        {
+          "description" : "Best for everyday, complex tasks",
+          "displayName" : "Opus 4.7",
+          "efforts" : [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "id" : "claude-opus-4-7",
+          "isDefault" : false,
+          "supportsFast" : false
+        },
+        {
+          "description" : "Best for everyday, complex tasks",
+          "displayName" : "Opus 4.6",
+          "efforts" : [
+            "low",
+            "medium",
+            "high",
+            "max"
+          ],
+          "id" : "claude-opus-4-6",
+          "isDefault" : false,
+          "supportsFast" : false
+        },
+        {
+          "description" : "Efficient for routine tasks",
+          "displayName" : "Sonnet 4.6",
+          "efforts" : [
+            "low",
+            "medium",
+            "high",
+            "max"
+          ],
+          "id" : "claude-sonnet-4-6",
+          "isDefault" : false,
+          "supportsFast" : false
+        }
+      ],
+      "line" : "{\"type\": \"control_response\", \"response\": {\"subtype\": \"success\", \"request_id\": \"c1\", \"response\": {\"output_style\": \"default\", \"models\": [{\"value\": \"default\", \"resolvedModel\": \"claude-opus-5-5\", \"displayName\": \"Default (recommended)\", \"description\": \"Opus 5.5 · Best for everyday, complex tasks\", \"supportsEffort\": true, \"supportedEffortLevels\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"], \"supportsAdaptiveThinking\": true, \"supportsFastMode\": true, \"supportsAutoMode\": true, \"supportsThinkingOff\": false}, {\"value\": \"opus\", \"resolvedModel\": \"claude-opus-5-5\", \"displayName\": \"Opus 5.5\", \"description\": \"For complex work and everyday tasks\", \"supportsEffort\": true, \"supportedEffortLevels\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"], \"supportsAdaptiveThinking\": true, \"supportsFastMode\": true, \"supportsAutoMode\": true, \"supportsThinkingOff\": false}, {\"value\": \"fable\", \"resolvedModel\": \"claude-fable-5-2\", \"displayName\": \"Fable 5.2\", \"description\": \"For your toughest challenges\", \"supportsEffort\": true, \"supportedEffortLevels\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"], \"supportsAdaptiveThinking\": true, \"supportsFastMode\": true, \"supportsAutoMode\": true, \"supportsThinkingOff\": false}, {\"value\": \"sonnet\", \"resolvedModel\": \"claude-sonnet-5-5\", \"displayName\": \"Sonnet 5.5\", \"description\": \"Most efficient for simpler tasks\", \"supportsEffort\": true, \"supportedEffortLevels\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"], \"supportsAdaptiveThinking\": true, \"supportsAutoMode\": true, \"supportsThinkingOff\": false}, {\"value\": \"haiku\", \"resolvedModel\": \"claude-haiku-5-5\", \"displayName\": \"Haiku 5.5\", \"description\": \"Fastest for quick answers\", \"supportsEffort\": true, \"supportedEffortLevels\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"], \"supportsAdaptiveThinking\": true, \"supportsAutoMode\": true, \"supportsThinkingOff\": false}, {\"value\": \"claude-fable-5-1\", \"resolvedModel\": \"claude-fable-5-1\", \"displayName\": \"Fable 5.1\", \"description\": \"Most capable for your hardest and longest-running tasks\", \"supportsEffort\": true, \"supportedEffortLevels\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"], \"supportsAdaptiveThinking\": true, \"supportsAutoMode\": true, \"supportsThinkingOff\": false}, {\"value\": \"claude-haiku-4-5-20251001\", \"resolvedModel\": \"claude-haiku-4-5-20251001\", \"displayName\": \"Haiku 4.5\", \"description\": \"Fastest for quick answers\", \"supportsThinkingOff\": true}, {\"value\": \"claude-sonnet-5\", \"resolvedModel\": \"claude-sonnet-5\", \"displayName\": \"Sonnet 5\", \"description\": \"Efficient for routine tasks\", \"supportsEffort\": true, \"supportedEffortLevels\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"], \"supportsAdaptiveThinking\": true, \"supportsAutoMode\": true, \"supportsThinkingOff\": true}, {\"value\": \"claude-opus-5\", \"resolvedModel\": \"claude-opus-5\", \"displayName\": \"Opus 5\", \"description\": \"Best for everyday, complex tasks\", \"supportsEffort\": true, \"supportedEffortLevels\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"], \"supportsAdaptiveThinking\": true, \"supportsFastMode\": true, \"supportsAutoMode\": true, \"supportsThinkingOff\": true}, {\"value\": \"claude-fable-5\", \"resolvedModel\": \"claude-fable-5\", \"displayName\": \"Fable 5\", \"description\": \"Most capable for your hardest and longest-running tasks\", \"supportsEffort\": true, \"supportedEffortLevels\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"], \"supportsAdaptiveThinking\": true, \"supportsAutoMode\": true, \"supportsThinkingOff\": false}, {\"value\": \"claude-opus-4-8\", \"resolvedModel\": \"claude-opus-4-8\", \"displayName\": \"Opus 4.8\", \"description\": \"Best for everyday, complex tasks\", \"supportsEffort\": true, \"supportedEffortLevels\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"], \"supportsAdaptiveThinking\": true, \"supportsFastMode\": true, \"supportsAutoMode\": true, \"supportsThinkingOff\": true}, {\"value\": \"claude-opus-4-7\", \"resolvedModel\": \"claude-opus-4-7\", \"displayName\": \"Opus 4.7\", \"description\": \"Best for everyday, complex tasks\", \"supportsEffort\": true, \"supportedEffortLevels\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"], \"supportsAdaptiveThinking\": true, \"supportsAutoMode\": true, \"supportsThinkingOff\": true}, {\"value\": \"claude-opus-4-6\", \"resolvedModel\": \"claude-opus-4-6\", \"displayName\": \"Opus 4.6\", \"description\": \"Best for everyday, complex tasks\", \"supportsEffort\": true, \"supportedEffortLevels\": [\"low\", \"medium\", \"high\", \"max\"], \"supportsAdaptiveThinking\": true, \"supportsAutoMode\": true, \"supportsThinkingOff\": true}, {\"value\": \"claude-sonnet-4-6\", \"resolvedModel\": \"claude-sonnet-4-6\", \"displayName\": \"Sonnet 4.6\", \"description\": \"Efficient for routine tasks\", \"supportsEffort\": true, \"supportedEffortLevels\": [\"low\", \"medium\", \"high\", \"max\"], \"supportsAdaptiveThinking\": true, \"supportsAutoMode\": true, \"supportsThinkingOff\": true}], \"claude_code_version\": \"2.1.327\", \"current_permission_mode\": \"dontAsk\", \"hook_on_failure_supported\": true, \"hooks_when_unanswered_kept\": 0, \"other_hook_ask_outranks_host\": true, \"feedback_mode\": {\"kind\": \"post\"}, \"analytics_disabled\": false, \"remote_control_auto_enable\": false, \"remote_control_auto_connect_default\": false, \"remote_control_available\": true, \"remote_control_auto_on_by_default\": false, \"ide_rc_auto_enable_gate\": true, \"fast_mode_state\": \"off\", \"fast_mode_disabled_reason\": \"sdk_opt_in_required\", \"session_state\": \"idle\"}, \"pending_permission_requests\": [], \"pending_user_dialog_requests\": []}}",
+      "name" : "recorded"
+    },
+    {
+      "expected" : [
+        {
+          "displayName" : "default",
+          "efforts" : [
+
+          ],
+          "id" : "default",
+          "isDefault" : true,
+          "supportsFast" : false
+        },
+        {
+          "description" : "D",
+          "displayName" : "M",
+          "efforts" : [
+            "low",
+            "new"
+          ],
+          "id" : "m",
+          "isDefault" : false,
+          "supportsFast" : true
+        }
+      ],
+      "line" : "{\"type\": \"control_response\", \"response\": {\"subtype\": \"success\", \"request_id\": \"a\", \"response\": {\"models\": [{\"value\": \"default\"}, {\"value\": \"\"}, {\"displayName\": \"x\"}, {\"value\": \"m\", \"displayName\": \"M\", \"description\": \"D\", \"supportedEffortLevels\": [\"low\", 3, \"new\"], \"supportsFastMode\": true}]}}}",
+      "name" : "odd entries"
+    },
+    {
+      "expected" : [
+
+      ],
+      "line" : "{\"type\": \"control_response\", \"response\": {\"subtype\": \"success\", \"request_id\": \"a\", \"response\": {}}}",
+      "name" : "no models"
+    }
+  ],
+  "requests" : [
+    {
+      "expected" : {
+        "message" : {
+          "content" : "Olá \"ação\"\n👩🏽‍💻 </note> \\ /",
+          "role" : "user"
+        },
+        "type" : "user"
+      },
+      "name" : "userTurn",
+      "value" : "Olá \"ação\"\n👩🏽‍💻 </note> \\ /"
+    },
+    {
+      "expected" : {
+        "request" : {
+          "subtype" : "initialize"
+        },
+        "request_id" : "un-1",
+        "type" : "control_request"
+      },
+      "name" : "initialize"
+    },
+    {
+      "expected" : {
+        "request" : {
+          "subtype" : "interrupt"
+        },
+        "request_id" : "un-1",
+        "type" : "control_request"
+      },
+      "name" : "interrupt"
+    },
+    {
+      "expected" : {
+        "request" : {
+          "model" : "sonnet",
+          "subtype" : "set_model"
+        },
+        "request_id" : "un-1",
+        "type" : "control_request"
+      },
+      "name" : "setModel",
+      "value" : "sonnet"
+    },
+    {
+      "expected" : {
+        "request" : {
+          "settings" : {
+            "effortLevel" : "high"
+          },
+          "subtype" : "apply_flag_settings"
+        },
+        "request_id" : "un-1",
+        "type" : "control_request"
+      },
+      "name" : "setEffort",
+      "value" : "high"
+    }
+  ]
+}

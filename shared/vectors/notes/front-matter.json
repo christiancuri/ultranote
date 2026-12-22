@@ -1,0 +1,416 @@
+{
+  "about": "YAML front matter: the split is exact, only tags are understood.",
+  "split": [
+    {
+      "markdown": "---\ntags: [a]\nauthor: me\n---\n# Title\n\nText",
+      "header": "---\ntags: [a]\nauthor: me\n---\n",
+      "body": "# Title\n\nText"
+    },
+    {
+      "markdown": "---\r\ntags: [a, b]\r\n---\r\n# Title\r\n",
+      "header": "---\r\ntags: [a, b]\r\n---\r\n",
+      "body": "# Title\r\n"
+    },
+    {
+      "markdown": "---\ntitle: x\n---",
+      "header": "---\ntitle: x\n---",
+      "body": ""
+    },
+    {
+      "markdown": "---\ntitle: x\n...\nb",
+      "header": "---\ntitle: x\n...\n",
+      "body": "b"
+    },
+    {
+      "markdown": "---\n---\nb",
+      "header": "---\n---\n",
+      "body": "b"
+    },
+    {
+      "markdown": "--- \t\n# comment\nlist:\n  - x\n- y\n-\n\nkey name.x-1: v\n--- \nb",
+      "header": "--- \t\n# comment\nlist:\n  - x\n- y\n-\n\nkey name.x-1: v\n--- \n",
+      "body": "b"
+    },
+    {
+      "markdown": "# No front matter\n---\nlater: rule\n---\n",
+      "header": "",
+      "body": "# No front matter\n---\nlater: rule\n---\n"
+    },
+    {
+      "markdown": "---\nThis is prose, not YAML\n---\nbody",
+      "header": "",
+      "body": "---\nThis is prose, not YAML\n---\nbody"
+    },
+    {
+      "markdown": "---\nhttp://x\n---\n",
+      "header": "",
+      "body": "---\nhttp://x\n---\n"
+    },
+    {
+      "markdown": "---\nunclosed: yes\n# Title",
+      "header": "",
+      "body": "---\nunclosed: yes\n# Title"
+    },
+    {
+      "markdown": "--- \n",
+      "header": "",
+      "body": "--- \n"
+    },
+    {
+      "markdown": "---",
+      "header": "",
+      "body": "---"
+    },
+    {
+      "markdown": "",
+      "header": "",
+      "body": ""
+    },
+    {
+      "markdown": "----\na: b\n---\n",
+      "header": "",
+      "body": "----\na: b\n---\n"
+    },
+    {
+      "markdown": " ---\na: b\n---\n",
+      "header": "",
+      "body": " ---\na: b\n---\n"
+    },
+    {
+      "markdown": "---\r\nprose line\r\n---\r\n",
+      "header": "",
+      "body": "---\r\nprose line\r\n---\r\n"
+    },
+    {
+      "markdown": "---\na: 1\r\nb: 2\n---\r\nmixed\n",
+      "header": "---\na: 1\r\nb: 2\n---\r\n",
+      "body": "mixed\n"
+    },
+    {
+      "markdown": "---\n# Heading\n---\nb",
+      "header": "",
+      "body": "---\n# Heading\n---\nb"
+    },
+    {
+      "markdown": "---\r\n# Heading\r\n---\r\nb",
+      "header": "",
+      "body": "---\r\n# Heading\r\n---\r\nb"
+    },
+    {
+      "markdown": "---\n# Heading\n\ntext: x\n---\nb",
+      "header": "",
+      "body": "---\n# Heading\n\ntext: x\n---\nb"
+    },
+    {
+      "markdown": "---\r\n# Heading\r\n\r\ntext: x\r\n---\r\nb",
+      "header": "",
+      "body": "---\r\n# Heading\r\n\r\ntext: x\r\n---\r\nb"
+    },
+    {
+      "markdown": "---\n\nNote: important\n\n---\n",
+      "header": "",
+      "body": "---\n\nNote: important\n\n---\n"
+    },
+    {
+      "markdown": "---\r\n\r\nNote: important\r\n\r\n---\r\n",
+      "header": "",
+      "body": "---\r\n\r\nNote: important\r\n\r\n---\r\n"
+    },
+    {
+      "markdown": "---\n- item\nkey: x\n---\n",
+      "header": "",
+      "body": "---\n- item\nkey: x\n---\n"
+    },
+    {
+      "markdown": "---\r\n- item\r\nkey: x\r\n---\r\n",
+      "header": "",
+      "body": "---\r\n- item\r\nkey: x\r\n---\r\n"
+    },
+    {
+      "markdown": "---\n  indented: x\nkey: x\n---\n",
+      "header": "",
+      "body": "---\n  indented: x\nkey: x\n---\n"
+    },
+    {
+      "markdown": "---\r\n  indented: x\r\nkey: x\r\n---\r\n",
+      "header": "",
+      "body": "---\r\n  indented: x\r\nkey: x\r\n---\r\n"
+    },
+    {
+      "markdown": "---\n...\nb",
+      "header": "---\n...\n",
+      "body": "b"
+    },
+    {
+      "markdown": "---\n# comment\n# more\nkey: x\n\n---\nb",
+      "header": "---\n# comment\n# more\nkey: x\n\n---\n",
+      "body": "b"
+    }
+  ],
+  "tags": [
+    {
+      "markdown": "---\ntags: [work, ideas]\n---\n",
+      "tags": [
+        "work",
+        "ideas"
+      ]
+    },
+    {
+      "markdown": "---\r\ntags: [work, ideas]\r\n---\r\nx",
+      "tags": [
+        "work",
+        "ideas"
+      ]
+    },
+    {
+      "markdown": "---\r\ntags:\r\n  - one\r\n  - two\r\n---\r\n",
+      "tags": [
+        "one",
+        "two"
+      ]
+    },
+    {
+      "markdown": "---\ntags: [\"a, b\", 'it''s', \"#c\"]\n---\n",
+      "tags": [
+        "a, b",
+        "it's",
+        "c"
+      ]
+    },
+    {
+      "markdown": "---\ntags:\n  - one\n  - \"two\"\nother: 1\n---\n",
+      "tags": [
+        "one",
+        "two"
+      ]
+    },
+    {
+      "markdown": "---\ntags:\n- one\n- two\n---\n",
+      "tags": [
+        "one",
+        "two"
+      ]
+    },
+    {
+      "markdown": "---\ntags: solo\n---\n",
+      "tags": [
+        "solo"
+      ]
+    },
+    {
+      "markdown": "---\ntags: a, b, A\n---\n",
+      "tags": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "markdown": "---\ntags: [broken\n---\n",
+      "tags": []
+    },
+    {
+      "markdown": "---\ntags: []\n---\n",
+      "tags": []
+    },
+    {
+      "markdown": "---\nother: [x]\n---\n",
+      "tags": []
+    },
+    {
+      "markdown": "no front matter",
+      "tags": []
+    },
+    {
+      "markdown": "---\ntags: [a, b] # why\n---\n",
+      "tags": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "markdown": "---\ntags: [\"x #y\", b] # why\n---\n",
+      "tags": [
+        "x #y",
+        "b"
+      ]
+    },
+    {
+      "markdown": "---\ntags: [\"5\\\" disk, big\", b]\n---\n",
+      "tags": [
+        "5\" disk, big",
+        "b"
+      ]
+    },
+    {
+      "markdown": "---\ntags: [don't, can't]\n---\n",
+      "tags": [
+        "don't",
+        "can't"
+      ]
+    },
+    {
+      "markdown": "---\ntags : [a]\n---\n",
+      "tags": [
+        "a"
+      ]
+    },
+    {
+      "markdown": "---\ntagset: [a]\n---\n",
+      "tags": []
+    },
+    {
+      "markdown": "---\ntags: [A\u00c7\u00c3O, a\u00e7\u00e3o, \"##x\", \"\"]\n---\n",
+      "tags": [
+        "A\u00c7\u00c3O",
+        "x"
+      ]
+    }
+  ],
+  "settingTags": [
+    {
+      "markdown": "---\ntitle:   Kept  \ntags: [old]\n# comment\nlist:\n  - x\n---\n# Body\n",
+      "tags": [
+        "new",
+        "two words",
+        "a:b"
+      ],
+      "result": "---\ntitle:   Kept  \ntags: [new, two words, \"a:b\"]\n# comment\nlist:\n  - x\n---\n# Body\n"
+    },
+    {
+      "markdown": "---\ntags:\n  - a\n  - b\nauthor: me\n---\nbody",
+      "tags": [
+        "c"
+      ],
+      "result": "---\ntags: [c]\nauthor: me\n---\nbody"
+    },
+    {
+      "markdown": "# Body\n",
+      "tags": [
+        "#x",
+        "x",
+        " y "
+      ],
+      "result": "---\ntags: [x, y]\n---\n# Body\n"
+    },
+    {
+      "markdown": "---\ntags: [x, y]\n---\n# Body\n",
+      "tags": [],
+      "result": "# Body\n"
+    },
+    {
+      "markdown": "---\ntags: [a]\nk: v\n---\nb",
+      "tags": [],
+      "result": "---\nk: v\n---\nb"
+    },
+    {
+      "markdown": "---\nNot YAML at all\n---\n",
+      "tags": [
+        "t"
+      ],
+      "result": "---\ntags: [t]\n---\n---\nNot YAML at all\n---\n"
+    },
+    {
+      "markdown": "---\r\nk: v\r\ntags: [a]\r\n---\r\nbody\r\n",
+      "tags": [
+        "b"
+      ],
+      "result": "---\r\nk: v\r\ntags: [b]\r\n---\r\nbody\r\n"
+    },
+    {
+      "markdown": "# Body\r\n",
+      "tags": [
+        "b"
+      ],
+      "result": "---\r\ntags: [b]\r\n---\r\n# Body\r\n"
+    },
+    {
+      "markdown": "b",
+      "tags": [
+        "x #y",
+        "5\" disk, big",
+        "it's",
+        "back\\slash",
+        "c"
+      ],
+      "result": "---\ntags: [\"x #y\", \"5\\\" disk, big\", \"it's\", back\\slash, c]\n---\nb"
+    },
+    {
+      "markdown": "b",
+      "tags": [],
+      "result": "b"
+    },
+    {
+      "markdown": "---\n\nNote: important\n\n---\n",
+      "tags": [
+        "t"
+      ],
+      "result": "---\ntags: [t]\n---\n---\n\nNote: important\n\n---\n"
+    },
+    {
+      "markdown": "---\r\n# Heading\r\n---\r\nb",
+      "tags": [
+        "t"
+      ],
+      "result": "---\r\ntags: [t]\r\n---\r\n---\r\n# Heading\r\n---\r\nb"
+    },
+    {
+      "markdown": "---\ntags: [a]\n\nk: v\n---\nb",
+      "tags": [],
+      "result": "---\ntags: []\n\nk: v\n---\nb"
+    },
+    {
+      "markdown": "---\ntags: [a]\n# comment\n---\nb",
+      "tags": [],
+      "result": "---\ntags: []\n# comment\n---\nb"
+    },
+    {
+      "markdown": "---\ntags: [a]\n# comment\nk: v\n---\nb",
+      "tags": [],
+      "result": "---\n# comment\nk: v\n---\nb"
+    },
+    {
+      "markdown": "---\ntags: [a]\n\nauthor: me\n---\nb",
+      "tags": [],
+      "result": "---\ntags: []\n\nauthor: me\n---\nb"
+    },
+    {
+      "markdown": "---\r\ntags: [a]\r\n\r\nauthor: me\r\n---\r\nb",
+      "tags": [],
+      "result": "---\r\ntags: []\r\n\r\nauthor: me\r\n---\r\nb"
+    },
+    {
+      "markdown": "---\n# c\ntags: [a]\n---\nb",
+      "tags": [],
+      "result": "---\n# c\ntags: []\n---\nb"
+    },
+    {
+      "markdown": "---\r\n# c\r\ntags: [a]\r\n---\r\nb",
+      "tags": [],
+      "result": "---\r\n# c\r\ntags: []\r\n---\r\nb"
+    },
+    {
+      "markdown": "---\ntags:\n  - a\n  - b\n\nauthor: me\n---\nb",
+      "tags": [],
+      "result": "---\ntags: []\n\nauthor: me\n---\nb"
+    },
+    {
+      "markdown": "---\r\ntags:\r\n  - a\r\n  - b\r\n\r\nauthor: me\r\n---\r\nb",
+      "tags": [],
+      "result": "---\r\ntags: []\r\n\r\nauthor: me\r\n---\r\nb"
+    },
+    {
+      "markdown": "---\n# c\ntags: []\n---\nb",
+      "tags": [
+        "t"
+      ],
+      "result": "---\n# c\ntags: [t]\n---\nb"
+    },
+    {
+      "markdown": "---\r\ntags: []\r\n\r\nauthor: me\r\n---\r\nb",
+      "tags": [
+        "t"
+      ],
+      "result": "---\r\ntags: [t]\r\n\r\nauthor: me\r\n---\r\nb"
+    }
+  ]
+}

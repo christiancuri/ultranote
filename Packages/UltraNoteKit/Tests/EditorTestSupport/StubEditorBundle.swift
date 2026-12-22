@@ -64,6 +64,7 @@ public struct StubEditorBundle: Sendable {
       window.webkit.messageHandlers.ultranote.postMessage(JSON.stringify({ v: 1, type, payload }));
     const content = document.getElementById('content');
     let note = { noteId: '', markdown: '' };
+    let held = false;
 
     function show(markdown) {
       const blocks = markdown.split('\\n\\n').filter((text) => text.length > 0).map((text) => {
@@ -75,8 +76,10 @@ public struct StubEditorBundle: Sendable {
     }
 
     window.ultranote = {
-      async setNote(next) { note = next; show(next.markdown); },
-      async getMarkdown() { return note.markdown; },
+      async setNote(next) { note = next; held = false; show(next.markdown); },
+      async getMarkdown(args) { if (args?.hold) held = true; return note.markdown; },
+      async releaseHold() { held = false; },
+      async isHeld() { return held; },
       async getText() { return [...content.children].map((block) => block.textContent).join('\\n\\n'); },
       async runCommand(name) { return name === 'bold' || name === 'italic'; },
       async setAppearance(appearance) { document.documentElement.dataset.theme = JSON.stringify(appearance); },

@@ -1,0 +1,207 @@
+{
+  "about" : "Shared by AgentKitTests (Swift) and UltraNote.Agents.Tests (C#). Expected values come from Swift: see Support/Vectors.swift.",
+  "cases" : [
+    {
+      "expected" : {
+        "claudeEffort" : "low",
+        "claudeModel" : "sonnet",
+        "codexEffort" : "low",
+        "codexFast" : false,
+        "codexModel" : "",
+        "enabled" : true,
+        "includeNote" : true,
+        "provider" : "claude"
+      },
+      "json" : "{}",
+      "name" : "empty"
+    },
+    {
+      "expected" : {
+        "claudeEffort" : "max",
+        "claudeModel" : "opus",
+        "claudePath" : "/x/claude",
+        "codexEffort" : "high",
+        "codexFast" : true,
+        "codexModel" : "gpt-6-luna",
+        "codexPath" : "C:\\x\\codex.exe",
+        "enabled" : false,
+        "includeNote" : false,
+        "provider" : "codex"
+      },
+      "json" : "{\"enabled\": false, \"provider\": \"codex\", \"claudeModel\": \"opus\", \"claudeEffort\": \"max\", \"codexModel\": \"gpt-6-luna\", \"codexEffort\": \"high\", \"codexFast\": true, \"includeNote\": false, \"claudePath\": \"/x/claude\", \"codexPath\": \"C:\\\\x\\\\codex.exe\"}",
+      "name" : "everything"
+    },
+    {
+      "expected" : {
+        "claudeEffort" : "low",
+        "claudeModel" : "sonnet",
+        "codexEffort" : "ultra",
+        "codexFast" : true,
+        "codexModel" : "gpt-6-luna",
+        "codexPath" : "/opt/codex",
+        "enabled" : true,
+        "includeNote" : true,
+        "provider" : "claude"
+      },
+      "json" : "{\"enabled\": \"yes\", \"provider\": \"gemini\", \"claudeModel\": \"  \", \"claudeEffort\": 3, \"codexModel\": \" gpt-6-luna \", \"codexEffort\": \"ultra\", \"codexFast\": true, \"includeNote\": 0, \"claudePath\": \"\", \"codexPath\": \"/opt/codex\"}",
+      "name" : "bad values one by one"
+    },
+    {
+      "expected" : {
+        "claudeEffort" : null,
+        "claudeModel" : "sonnet",
+        "codexEffort" : null,
+        "codexFast" : false,
+        "codexModel" : "",
+        "enabled" : true,
+        "includeNote" : true,
+        "provider" : "claude"
+      },
+      "json" : "{\"claudeEffort\": null, \"codexEffort\": null}",
+      "name" : "null efforts mean the default of the CLI"
+    },
+    {
+      "expected" : {
+        "claudeEffort" : "low",
+        "claudeModel" : "sonnet",
+        "codexEffort" : "low",
+        "codexFast" : false,
+        "codexModel" : "",
+        "enabled" : true,
+        "includeNote" : true,
+        "provider" : "claude"
+      },
+      "json" : "{\"enabled\": null, \"provider\": null, \"claudeModel\": null, \"codexModel\": null, \"codexFast\": null, \"includeNote\": null, \"claudePath\": null, \"codexPath\": null}",
+      "name" : "null for everything else"
+    },
+    {
+      "expected" : {
+        "claudeEffort" : "low",
+        "claudeModel" : "sonnet",
+        "codexEffort" : "low",
+        "codexFast" : false,
+        "codexModel" : "",
+        "enabled" : true,
+        "includeNote" : true,
+        "provider" : "claude"
+      },
+      "json" : "{\"codexModel\": \"   \"}",
+      "name" : "blank Codex model"
+    },
+    {
+      "expected" : {
+        "claudeEffort" : "low",
+        "claudeModel" : " opus ",
+        "claudePath" : " /x ",
+        "codexEffort" : "low",
+        "codexFast" : false,
+        "codexModel" : "m \n",
+        "enabled" : true,
+        "includeNote" : true,
+        "provider" : "claude"
+      },
+      "json" : "{\"claudeModel\": \" opus \", \"codexModel\": \"\\t m \\n\", \"claudePath\": \" /x \"}",
+      "name" : "spaces around are kept, except in the Codex model"
+    },
+    {
+      "expected" : {
+        "claudeEffort" : "low",
+        "claudeModel" : "\n",
+        "claudePath" : "\n",
+        "codexEffort" : "low",
+        "codexFast" : false,
+        "codexModel" : "",
+        "enabled" : true,
+        "includeNote" : true,
+        "provider" : "claude"
+      },
+      "json" : "{\"claudeModel\": \"\\n\", \"claudePath\": \"\\n\"}",
+      "name" : "a newline is not blank"
+    },
+    {
+      "expected" : {
+        "claudeEffort" : "",
+        "claudeModel" : "sonnet",
+        "codexEffort" : "low",
+        "codexFast" : false,
+        "codexModel" : "",
+        "enabled" : true,
+        "includeNote" : true,
+        "provider" : "claude"
+      },
+      "json" : "{\"claudeEffort\": \"\"}",
+      "name" : "empty effort"
+    },
+    {
+      "expected" : {
+        "claudeEffort" : "low",
+        "claudeModel" : "sonnet",
+        "codexEffort" : "low",
+        "codexFast" : false,
+        "codexModel" : "",
+        "enabled" : true,
+        "includeNote" : true,
+        "provider" : "claude"
+      },
+      "json" : "{\"provider\": \"Codex\"}",
+      "name" : "provider in capitals"
+    },
+    {
+      "expected" : {
+        "claudeEffort" : "low",
+        "claudeModel" : "haiku",
+        "codexEffort" : "low",
+        "codexFast" : false,
+        "codexModel" : "",
+        "enabled" : true,
+        "includeNote" : true,
+        "provider" : "claude"
+      },
+      "json" : "{\"future\": {\"a\": [1]}, \"claudeModel\": \"haiku\"}",
+      "name" : "unknown keys"
+    },
+    {
+      "expected" : {
+        "claudeEffort" : "low",
+        "claudeModel" : "sonnet",
+        "codexEffort" : "low",
+        "codexFast" : false,
+        "codexModel" : "",
+        "enabled" : true,
+        "includeNote" : true,
+        "provider" : "claude"
+      },
+      "json" : "{\"enabled\": [true], \"claudeModel\": {\"a\": 1}, \"codexPath\": [\"x\"]}",
+      "name" : "nested values"
+    },
+    {
+      "expected" : {
+        "claudeEffort" : "low",
+        "claudeModel" : "sonnet",
+        "codexEffort" : "low",
+        "codexFast" : false,
+        "codexModel" : "",
+        "enabled" : true,
+        "includeNote" : true,
+        "provider" : "claude"
+      },
+      "json" : "{\"enabled\": 0, \"codexFast\": 1, \"includeNote\": 0.0}",
+      "name" : "whole numbers and floats are not flags"
+    },
+    {
+      "expected" : null,
+      "json" : "[]",
+      "name" : "not an object"
+    },
+    {
+      "expected" : null,
+      "json" : "null",
+      "name" : "null"
+    },
+    {
+      "expected" : null,
+      "json" : "{oops",
+      "name" : "not JSON"
+    }
+  ]
+}

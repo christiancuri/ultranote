@@ -28,11 +28,12 @@ extension NotesModel {
         case .missing:
             // Deleted or moved away. Unsaved edits recreate the file on the next save;
             // otherwise the editor moves on.
-            if try await editor.getMarkdown() == session.baseline {
+            if try await readEditor() == session.baseline {
                 if let next = notes.first?.id { try await open(next) } else { await clearSelection() }
             }
         case .changed:
-            let markdown = try await editor.getMarkdown()
+            // Held: open(_:) replaces the text and does not read it again.
+            let markdown = try await readEditor(hold: true)
             if markdown == session.baseline {
                 Log.app.info("notes: reloading the open note after an external change")
                 try await open(session.noteID)

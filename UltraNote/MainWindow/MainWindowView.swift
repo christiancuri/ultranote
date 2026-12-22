@@ -8,6 +8,7 @@ import SwiftUI
 struct MainWindowView: View {
     let model: AppModel
     @Environment(\.openSettings) private var openSettings
+    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         @Bindable var notes = model.notes
@@ -63,9 +64,13 @@ struct MainWindowView: View {
         }
         .onAppear {
             model.openSettingsWindow = { [openSettings] in openSettings() }
+            model.openMainWindow = { [openWindow] in openWindow(id: "main") }
         }
         .onDisappear {
-            Task { await notes.flush() }
+            Task {
+                // Closing the last window quits, and then the quit alert says it.
+                if let error = await notes.flush(), !model.isQuitting { notes.errorMessage = error.localizedDescription }
+            }
         }
     }
 
